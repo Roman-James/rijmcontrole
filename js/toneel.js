@@ -1,0 +1,138 @@
+// Het podium: hier lopen de spelvormen, op de tellen van de beat
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kies=a=>a[Math.random()*a.length|0],schud=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const getal=n=>['nul','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'][n]??n;
+const toets=k=>`<kbd>${k}</kbd>`;
+
+// ---- woorden uitdelen ----
+class Molen{constructor(){const g=[],l=[],eigen=[];
+  for(const r of S.eigen.split('\n')){const w=r.split(/[,;]/).map(x=>x.trim()).filter(Boolean);if(w.length>1)eigen.push(w);else if(w.length)eigen.push(this.vulAan(w[0]))}
+  if(S.namen)for(const p of S.spelers)eigen.push(this.vulAan(p.n));
+  for(const e of eigen)(e.length>1?g:l).push(e.length>1?e:e[0]);
+  if(!(S.alleenEigen&&eigen.length))for(const id of S.pakketten){const p=PAKKETTEN[id];if(!p)continue;if(p.los)groepen(id).forEach(x=>l.push(x[0]));else g.push(...groepen(id))}
+  if(!g.length&&!l.length)g.push(...groepen('oudnieuw'));this.g=g;this.l=l;this.stapel=[];this.losstapel=[]}
+ vulAan(w){const r=zoekRijm(w);return r.length?[w,...schud(r).slice(0,5)]:[w]}
+ groep(min=2){if(!this.g.length)return null;for(let k=0;k<this.g.length*2;k++){if(!this.stapel.length)this.stapel=schud(this.g);const x=this.stapel.pop();if(x.length>=min)return schud(x)}return schud(kies(this.g))}
+ los(){if(this.l.length){if(!this.losstapel.length)this.losstapel=schud(this.l);return this.losstapel.pop()}return this.groep(1)[0]}
+ blok(){const s=S.schema;if(s==='los'||!this.g.length)return[0,1,2,3].map(()=>this.l.length&&Math.random()<.5?this.los():this.g.length?this.groep(1)[0]:this.los());
+  if(s==='kwart'){const g=this.groep(4);return[0,1,2,3].map(i=>g[i%g.length])}const a=this.groep(),b=this.groep();
+  let r=s==='om'?[a[0],b[0],a[1],b[1]]:s==='zelf'?[a[0],null,b[0],null]:[a[0],a[1],b[0],b[1]];
+  if(this.l.length&&Math.random()<.3)r[2]=this.los(),r[3]=s==='zelf'?null:this.los();return r}}
+
+const rapBek=(t,sd=0)=>{const k=Math.floor(t*4)+sd*31,f=t*4-Math.floor(t*4),h=Math.abs(golf(k*127.1)*43758.5)%1;return h>.22?(.3+.7*h)*Math.sin(f*Math.PI):0};
+
+const Toneel={aan:false,async open(sleutel){this.aan=true;document.body.classList.add('speelt');const e=this.el=$('#toneel');e.hidden=false;
+  e.innerHTML=`<canvas></canvas><header class="speelbalk"><div class="lint">${SNUIT}</div><b class="kop"></b><span class="onder"></span><i></i><span class="tempo"></span>
+   <button data-a="eerder" title="Tel iets naar voren">‹ tel</button><button data-a="later" title="Tel iets naar achteren">tel ›</button><button data-a="beat">Andere beat</button><button data-a="pauze">Pauze</button><button data-a="stop">Stoppen</button></header>
+   <main class="vel"></main><div class="heffing" hidden></div><div class="namen"></div><p class="hint"></p>`;
+  this.pod=new Podium($('canvas',e));this.pod.gek=S.gek;this.pod.acteurs=[];this.vel=$('.vel',e);
+  e.onclick=v=>{const b=v.target.closest('[data-a]');if(!b)return;this.knop(b.dataset.a)};
+  $('canvas',e).onpointerdown=v=>{const a=this.pod.raak(v.clientX,v.clientY);if(a){sfx('knor',{f:95*POPPEN[a.pop].stem});a.porre=1}};
+  Muziek.opHerstart=()=>this.spring();this.vorig=performance.now();cancelAnimationFrame(this.raf);const lus=nu=>{if(!this.aan)return;this.raf=requestAnimationFrame(lus);this.beeld(nu)};this.raf=requestAnimationFrame(lus);
+  return this.beat(sleutel)},
+ kop(a,b=''){$('.kop',this.el).textContent=a;$('.onder',this.el).textContent=b},
+ paneel(html,k=''){this.vel.className='vel '+k;this.vel.innerHTML=html;verfPortretten(this.vel)},
+ hint(h=''){$('.hint',this.el).innerHTML=h},
+ namen(l=[]){$('.namen',this.el).innerHTML=l.map((p,i)=>`<div style="--k:${POPPEN[p.p].kleur}" class="${i?'r':'l'}">${esc(p.n)}</div>`).join('')},
+ async beat(sleutel){this.klaarVoor=false;const oud=this.prog;this.prog=null;this.paneel('<h1>Beat wordt opgehaald</h1><p>Een moment geduld. Er zijn nog 3 varkens voor u.</p>','klein');const r=await Muziek.start(sleutel);if(r.weg||!this.aan)return false;
+  if(r.ijk){const q=await this.ijk();if(q==='anders')return this.beat('eigen:'+kies(BEATS).id);if(!q)return false}const n=Muziek.nu;if(!n||!this.aan)return false;$('.tempo',this.el).textContent=`${n.n}, ${Math.round(n.bpm)} bpm`;$('[data-a=eerder]',this.el).hidden=$('[data-a=later]',this.el).hidden=n.soort==='eigen';this.prog=oud;this.base=null;return true},
+ ijk(){const n=Muziek.nu,nodig=n.bpm?4:8,tik=[];return new Promise(ok=>{this.kop('Beat ijken',n.n);this.pod.acteurs=[{pop:'papa',x:.14,h:.8,ketting:1,hoed:'pet'},{pop:'peppa',x:.87,h:.68,bril:1,ketting:1}];
+   const teken=()=>this.paneel(`<h1>Tik mee op de beat</h1><p>Wacht tot de beat erin komt. Druk op ${toets('spatie')} precies op tel 1, en tik daarna gewoon door. Dit hoeft maar één keer per nummer.</p><div class="tikken">${Array.from({length:nodig},(_,i)=>`<i class="${i<tik.length?'aan':''}">${i%4+1}</i>`).join('')}</div><div class="rij"><button class="knop" data-a="tik">Tik</button><button class="wit" data-a="opnieuw">Opnieuw</button></div>`,'klein');teken();
+   this.prog={ijk:true,tik(){},actie:a=>{if(a==='opnieuw'){tik.length=0;teken()}if(a==='tik'){const t=Muziek.ijkTijd();if(tik.length&&t-tik.at(-1)>2.2)tik.length=0;tik.push(t);sfx('tel',{hoog:tik.length%4===1});if(tik.length>=nodig){Muziek.zetIjk(tik);this.prog=null;ok(true)}else teken()}},toets:k=>k===' '&&(this.prog.actie('tik'),true),weg:()=>ok(false),anders:()=>ok('anders')}})},
+  spring(){this.door=Math.max(0,Math.ceil((this.lb||0)/4)*4);this.base=null},
+ speel(p){this.prog=p;this.base=null;this.door=this.lb=0;$('.heffing',this.el).hidden=true;this.hint('');return new Promise(r=>{p.klaar=v=>{if(this.prog===p)this.prog=null;r(v)};p.weg=()=>r(undefined);p.begin?.()})},
+ beeld(nu){const dt=Math.min(.1,(nu-this.vorig)/1000);this.vorig=nu;const b=Muziek.beat(),loopt=!!Muziek.nu&&!Muziek.nu.stil&&Muziek.nu.off!==null;for(const a of this.pod.acteurs)if(a.porre>0){a.porre-=dt*1.6;a.bek=Math.max(a.bek||0,a.porre)}
+  this.pod.teken(b,dt,loopt);if(loopt&&this.prog&&!this.prog.ijk){if(Muziek.nu.soort==='yt'&&this.vb!=null&&Math.abs(b-this.vb)>3&&this.base!=null)this.spring();if(this.base==null){this.base=Math.ceil((b+.6)/4)*4-(this.door||0);this.door=0}this.lb=b-this.base;this.prog.tik(this.lb,dt)}this.vb=b},
+ async knop(a){if(a==='stop')return stopSpel();if(a==='pauze'){const p=Muziek.pauze();$('[data-a=pauze]',this.el).textContent=p?'Verder':'Pauze';this.el.classList.toggle('stil',!!p);return}
+  if(a==='eerder'||a==='later'){Muziek.schuif(a==='eerder'?.25:-.25);return}
+  if(a==='beat'){const n=Muziek.nu,o=BEATS.filter(x=>'eigen:'+x.id!==n?.sleutel),p=this.prog;if(!p||p.ijk){p?.anders?.();return}sfx('kras');const t=this.base==null?null:Muziek.beat()-this.base;await Muziek.start('eigen:'+kies(o).id);const m=Muziek.nu;if(!m)return;$('.tempo',this.el).textContent=`${m.n}, ${m.bpm} bpm`;if(t!=null)this.base=-Math.floor(t/4)*4;return}
+  this.prog?.actie?.(a)},
+ toets(k){if(k==='Escape'){stopSpel();return true}if(k==='p'){this.knop('pauze');return true}if(k==='b'&&!this.prog?.geenBeat){this.knop('beat');return true}if(k===','||k==='.'){this.knop(k===','?'eerder':'later');return true}
+  if(this.prog?.toets?.(k))return true;if((k===' '||k==='Enter')&&!this.prog?.ijk){const b=$('.vel [data-hoofd]',this.el);if(b){b.click();return true}}return false},
+ heffing(t){const h=$('.heffing',this.el);if(!t){h.hidden=true;return}h.innerHTML=`<b>Naheffing</b> ${esc(t)}`;h.hidden=false;h.style.animation='none';h.offsetWidth;h.style.animation='';sfx('brief');if(S.gek>1){this.pod.schrik=.9;sfx('gil')}else if(S.gek)this.pod.gluur=4},
+ sluit(){this.aan=false;this.prog?.weg?.();this.prog=null;cancelAnimationFrame(this.raf);Muziek.stop();if(Muziek.ac?.state==='suspended')Muziek.ac.resume();window.speechSynthesis?.cancel();Mic.uit();document.body.classList.remove('speelt');const e=$('#toneel');e.hidden=true;e.innerHTML='';e.classList.remove('stil')},
+};
+
+const kostuum=(p,i,x)=>({pop:p.p,ketting:1,goud:i%2===0,bril:p.p!=='papa'&&i%2===1,hoed:['pet','punt','kroon'][(i+p.n.length)%3],seed:i,...x});
+const HOOG={papa:.76,peppa:.72,george:.58,giraf:.86};
+
+// ---- couplet: aftellen en regels, na elkaar op de beat ----
+function couplet(beurten,{kop,namen}={}){let i=-1,einde=0,begin=0,blok=-1,laatste=-99,rij=[],bal;const P={};
+ const zet=(it)=>{const L=beurten.duo;Toneel.namen(namen||[]);const m=Toneel.pod;m.acteurs=(L||[it.wie]).map((p,k)=>{const act=p===it.wie,o=m.acteurs.find(a=>a.sp===p&&a.kant===k);return Object.assign(o||{},kostuum(p,k,{sp:p,kant:k,x:k?.865:.135,y:.97,h:HOOG[p.p]*(act?1:.72),spiegel:k?POPPEN[p.p].kant>0:POPPEN[p.p].kant<0,actief:act,dans:act?1:.5}))});if(!L){const hp=it.wie.p==='papa'?'peppa':'papa';m.acteurs.push(m.hype?.pop===hp?m.hype:m.hype={pop:hp,x:.88,y:.95,h:HOOG[hp]*.68,dans:.9,ketting:1,hoed:'pet',bril:hp==='peppa',seed:4,spiegel:POPPEN[hp].kant>0})}
+  $$('.namen div',Toneel.el).forEach((d,k)=>d.classList.toggle('actief',(namen||[])[k]===it.wie))};
+ P.volgende=b=>{i++;const it=P.it=beurten[i];begin=einde;if(!it){P.klaar(true);return}einde+=it.len;blok=-1;laatste=-99;zet(it);Toneel.kop(kop||'',it.onder||'');
+  if(it.t==='aftel'){Muziek.dof(true);Toneel.heffing('');Toneel.paneel(`<p>${esc(it.boven||'Nu aan de beurt')}</p><h1 class="reus">${esc(it.wie.n)}</h1><div class="aftel"></div>`,'midden');spreek(it.zeg||`${it.wie.n}, u bent aan de beurt.`,POPPEN[it.wie.p].stem>1?1.5:.6)}
+  else{Muziek.dof(false);sfx(S.gek?'toeter':'kassa');Toneel.pod.laser=S.gek>1?2.2:1}};
+ P.tik=(b)=>{if(b<0)return;while(i<0||b>=einde){P.volgende(b);if(!P.it)return}const it=P.it,t=b-begin,act=Toneel.pod.acteurs.find(a=>a.sp===it.wie);
+  if(it.t==='aftel'){const r=Math.ceil(it.len-t);if(act)act.bek=0;if(r<=4&&r!==laatste){laatste=r;$('.aftel',Toneel.vel).innerHTML=`<b>${r}</b>`;sfx('tel',{hoog:r===1})}return}
+  if(act)act.bek=S.lipsync&&Mic.an?Mic.bek():rapBek(b,act.seed);
+  const R=it.bpl*4,n=Math.floor(t/R),q=t-n*R,bl=n>>2;if(bl!==blok){blok=bl;const w=it.w.slice(bl*4,bl*4+4);Toneel.paneel(`<div class="fkop"><b>Formulier R-${it.nr||1}M</b><span>Naam: ${esc(it.wie.n)}</span><span class="rn"></span></div>${w.map((x,k)=>`<div class="regel"><span class="nr">${bl*4+k+1}</span><span class="lijn">${'<i></i>'.repeat(R)}<u></u></span><span class="woord${x?'':' zelf'}" style="--n:${(x||'').length||1}">${esc(x||'rijm zelf')}</span></div>`).join('')}`,'form');rij=$$('.regel',Toneel.vel);bal=document.createElement('img');bal.className='bal';bal.src='img/george-boven.webp';bal.alt='';Toneel.vel.append(bal)}
+  const k=n%4,f=Math.min(1,q/(R-1)),el=rij[k];if(!el)return;$('.rn',Toneel.vel).textContent=`Regel ${n+1} van ${it.w.length}`;
+  rij.forEach((e,j)=>{e.classList.toggle('nu',j===k);e.classList.toggle('af',j<k||(j===k&&q>=R-1));const z=S.zicht==='blok'||j<k||(j===k&&(S.zicht==='regel'||q>=R-Math.max(1.5,R/4)));e.classList.toggle('dicht',!z&&!!it.w[bl*4+j])});
+  $('u',el).style.width=f*100+'%';const l=$('.lijn',el),w=$('.woord',el),h=Math.abs(golf(q*Math.PI)),x=f<1?l.offsetLeft+l.offsetWidth*f:w.offsetLeft+w.offsetWidth+bal.offsetWidth*.55,y=(f<1?l.offsetTop+6:w.offsetTop+w.offsetHeight)-h*el.offsetHeight*.42;bal.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%) scale(${1+.12*(1-h)},${1-.16*(1-h)})`;
+  if(q>=R-1&&laatste!==n){laatste=n;w.classList.add('raak')}
+  if(it.hef&&n>=it.hef.r&&!it.hef.klaar){it.hef.klaar=true;Toneel.heffing(it.hef.t)}};
+ return P}
+function maakBeurt(molen,wie,o={}){const w=o.w||[];if(!o.w)while(w.length<S.regels)w.push(...molen.blok());const it={t:'vers',wie,w:w.slice(0,S.regels),bpl:S.bpl,len:S.regels*S.bpl*4,...o.x};if(S.heffing&&Math.random()<[0,.45,1][S.heffing])it.hef={r:Math.max(1,Math.floor(S.regels*(.25+Math.random()*.35))),t:kies(NAHEFFINGEN)};return it}
+
+// ---- battle ----
+async function battle(a,b,{kop='1 tegen 1',extra=0}={}){const molen=new Molen(),lijst=[],af=S.stem?8:4,n=S.rondes+extra;let nr=0;
+ for(let r=0;r<n;r++){const w=[];if(S.zelfde)while(w.length<S.regels)w.push(...molen.blok());for(const p of r%2?[b,a]:[a,b]){nr++;lijst.push({t:'aftel',len:nr===1?8:af,wie:p,onder:`Ronde ${r+1} van ${n}`,boven:nr===1?`Ronde 1: ${a.n} tegen ${b.n}`:`Ronde ${r+1}`,zeg:nr===1?`Geachte aanwezigen. ${a.n}, tegen ${b.n}. ${p.n} begint.`:`${p.n}. Uw reactie.`});lijst.push(maakBeurt(molen,p,{w:S.zelfde?w:null,x:{nr,onder:`Ronde ${r+1} van ${n}`}}))}}
+ lijst.duo=[a,b];if(!await Toneel.speel(couplet(lijst,{kop,namen:[a,b]})))return null;
+ for(;;){const u=await jury(a,b);if(u==null)return null;if(u!=='gelijk')return u;const ex=[];nr=0;for(const p of schud([a,b])){ex.push({t:'aftel',len:4,wie:p,onder:'Verlenging',boven:'Verlenging'},maakBeurt(molen,p,{x:{nr:++nr+90,onder:'Verlenging'}}))}ex.duo=[a,b];if(!await Toneel.speel(couplet(ex,{kop,namen:[a,b]})))return null}}
+
+async function jury(a,b){Muziek.dof(false);Muziek.zacht(true,.5);Toneel.heffing('');Toneel.kop('Uitspraak',`${a.n} tegen ${b.n}`);const ac=Toneel.pod.acteurs;ac.forEach(x=>{x.bek=0;x.actief=false;x.dans=.6;x.h=HOOG[x.pop]*.86});
+ let soort=S.jury;if(soort==='applaus'&&!await Mic.aan()){soort='kies';melding('De microfoon staat uit. Kies de winnaar zelf.')}let u;
+ if(soort==='kies')u=await Toneel.speel({begin(){Toneel.paneel(`<h1>Wie heeft er gewonnen?</h1><p>Het publiek beslist. Schreeuwen is een geldig rechtsmiddel.</p><div class="duel"><button data-a="0" style="--k:${POPPEN[a.p].kleur}">${toets('←')}<b>${esc(a.n)}</b></button><button data-a="1" style="--k:${POPPEN[b.p].kleur}"><b>${esc(b.n)}</b>${toets('→')}</button></div><button class="wit" data-a="gelijk">Gelijkspel, nog een ronde</button>`,'midden');spreek('Wie heeft er gewonnen?',.6)},tik(){},actie(k){this.klaar(k==='gelijk'?k:+k)},toets(k){if(k==='ArrowLeft'){this.klaar(0);return true}if(k==='ArrowRight'){this.klaar(1);return true}}});
+ else if(soort==='applaus')u=await Toneel.speel(applaus([a,b]));
+ else u=await Toneel.speel({begin(){Toneel.paneel('<h1>De varkens overleggen</h1><p class="raad">Papa Big zoekt zijn bril.</p>','midden');this.win=Math.random()<.5?0:1},tik(t){const z=['Papa Big zoekt zijn bril.','Zijn bril zat op zijn hoofd.','George heeft op het dossier geplast.','Er wordt gestemd met modder.'],k=Math.min(3,Math.floor(Math.max(0,t)/4));if(k!==this.k){this.k=k;$('.raad',Toneel.vel).textContent=z[k];sfx('knor',{f:80+k*20});const x=ac[k%2];if(x)x.porre=1}if(t>=16)this.klaar(this.win)}});
+ Muziek.zacht(false);return u}
+function applaus(l){let f=0,t0=0,som=[],pk=[],stil=-60;const P={begin(){Muziek.zacht(true,.02)},tik(t,dt){const nu=performance.now()/1000;if(!t0){t0=nu;Toneel.paneel('<h1>Even stil</h1><p>Wij meten het gewone feestlawaai.</p>','midden');this.s=[]}const d=Mic.db(),e=nu-t0;
+  if(f===0){this.s.push(d);if(e>1.8){this.s.sort((x,y)=>x-y);stil=this.s[this.s.length*.6|0];f=1;t0=nu;this.zet(0)}return}
+  const k=(f-1)>>1,meet=(f-1)%2;if(!meet){$('.aftel',Toneel.vel).innerHTML=`<b>${Math.max(1,3-Math.floor(e))}</b>`;if(e>=3){f++;t0=nu;this.m=[];$('.aftel',Toneel.vel).innerHTML='<b>Lawaai!</b>';sfx('toeter')}return}
+  if(e>.6){this.m.push(d);const v=klem((d-stil)/38);this.g=mix(this.g||0,v,.2);$('.meter i',Toneel.vel).style.width=this.g*100+'%'}if(e>=4.2){this.m.sort((x,y)=>y-x);som[k]=this.m.slice(0,Math.ceil(this.m.length*.6)).reduce((x,y)=>x+y,0)/Math.ceil(this.m.length*.6);if(k===0){f=3;t0=nu;this.zet(1)}else{Muziek.zacht(false);P.klaar(Math.abs(som[0]-som[1])<.25?'gelijk':som[0]>som[1]?0:1)}}},
+  zet(k){this.g=0;Toneel.pod.acteurs.forEach((x,i)=>{x.actief=i===k;x.h=HOOG[x.pop]*(i===k?1:.7)});Toneel.paneel(`<p>Lawaai voor</p><h1 class="reus">${esc(l[k].n)}</h1><div class="meter"><i></i></div><div class="aftel"></div>`,'midden');spreek(`Lawaai voor ${l[k].n}.`,.6)}};return P}
+
+const boete=()=>S.boete==='geen'?'':kies(BOETES[S.boete]);
+function noteer(win,verl){const d=opslag.lees('rijm-dossier',{});if(win){(d[win.n]??={w:0,v:0}).w++}if(verl)(d[verl.n]??={w:0,v:0}).v++;opslag.zet('rijm-dossier',d)}
+function uitslag({win,verl,kop='Definitieve aanslag',tekst,knoppen,groot}){noteer(win,verl);const bo=verl?boete():'';return Toneel.speel({begin(){Toneel.kop(kop,'');Toneel.namen([]);const m=Toneel.pod;m.acteurs=[kostuum(win,0,{sp:win,x:.17,y:.98,h:HOOG[win.p]*1.02,actief:true,dans:1,hoed:'kroon',spiegel:POPPEN[win.p].kant<0}),...(verl?[kostuum(verl,1,{sp:verl,x:.88,y:.97,h:HOOG[verl.p]*.6,dans:.2,hoed:null,ketting:0,bril:0,spiegel:POPPEN[verl.p].kant>0})]:[])];m.confetti(groot?420:180);m.laser=S.gek>1?6:0;sfx('toeter');setTimeout(()=>sfx('klap'),500);setTimeout(()=>sfx('stempel'),1100);spreek(`${win.n} heeft gewonnen.`+(verl&&bo?` ${verl.n}, uw boete is: ${bo}.`:''),.6);
+  Toneel.paneel(`<div class="brief"><p class="adres">Beschonkendienst<br>Afdeling Rijm, kamer met de bar</p><h1>${esc(win.n)} wint</h1><p>${esc(tekst||kies(OORDELEN))}</p>${bo?`<dl><dt>Boete voor ${esc(verl.n)}</dt><dd>${esc(bo)}</dd></dl>`:''}<span class="stempel">${kies(STEMPELS)}</span></div><div class="rij">${knoppen.map(([a,t],i)=>`<button class="${i?'wit':'knop'}" ${i?'':'data-hoofd'} data-a="${a}">${t}</button>`).join('')}</div>`,'uitslag');if(groot)this.x=0},
+  tik(t){const a=Toneel.pod.acteurs[0];if(a)a.bek=Math.max(a.porre||0,rapBek(t,3)*.9);if(groot&&Math.floor(t/8)!==this.x&&t>0){this.x=Math.floor(t/8);Toneel.pod.confetti(120)}},actie(a){this.klaar(a)}})}
+
+// ---- spelvormen ----
+const Vormen={
+async battle(){let[a,b,...rij]=S.spelers;for(;;){const u=await battle(a,b);if(u==null)return;const w=u?b:a,v=u?a:b;rij=[...rij,v];const nx=rij[0]===v?null:rij[0];const k=await uitslag({win:w,verl:v,knoppen:[...(nx?[['door',`${esc(w.n)} tegen ${esc(nx.n)}`]]:[]),['weer','Herkansing'],['stop','Stoppen']]});if(!k||k==='stop')return stopSpel();if(k==='door'){rij.shift();a=w;b=nx}else rij.pop();if(!await nieuweBeat())return}},
+async toernooi(){const n=S.spelers.length,m=2**Math.ceil(Math.log2(n)),z=schud(S.spelers),R=[[]];for(let i=0;i<m/2;i++)R[0].push([z[i],z[m-1-i]??null,null]);R[0]=m>4?R[0].map((_,i)=>R[0][i%2?m/2-1-(i>>1):i>>1]):R[0];
+ for(let k=m/2;k>1;k/=2)R.push(Array.from({length:k/2},()=>[undefined,undefined,null]));const schuif=(r,i,w)=>{R[r][i][2]=w;if(R[r+1])R[r+1][i>>1][i%2]=w};R[0].forEach((x,i)=>x[1]===null&&schuif(0,i,x[0]));
+ const naam=r=>['Finale','Halve finale','Kwartfinale','Achtste finale'][R.length-1-r]||`Ronde ${r+1}`;
+ for(let r=0;r<R.length;r++)for(let i=0;i<R[r].length;i++){const x=R[r][i];if(x[2])continue;const[a,b]=x;const k=await Toneel.speel({begin(){Muziek.dof(false);Toneel.kop('Toernooi',naam(r));Toneel.namen([]);Toneel.pod.acteurs=POPLIJST.map((p,j)=>({pop:p,x:[.05,.95,.12,.89][j],y:.99,h:HOOG[p]*.5,dans:.8,ketting:1,seed:j,spiegel:j%2?POPPEN[p].kant>0:POPPEN[p].kant<0}));Toneel.paneel(schemaHtml(R,naam,r,i)+`<div class="rij"><button class="knop" data-hoofd data-a="ga">${esc(a.n)} tegen ${esc(b.n)}</button></div>`,'breed');spreek(`${naam(r)}. ${a.n} tegen ${b.n}.`,.6)},tik(){},actie(k){this.klaar(k)}});if(!k)return;if(!await nieuweBeat())return;
+  const fin=r===R.length-1,u=await battle(a,b,{kop:naam(r),extra:fin&&n>2?1:0});if(u==null)return;const w=u?b:a,v=u?a:b;schuif(r,i,w);const q=await uitslag({win:w,verl:v,groot:fin,kop:fin?'Rijmkampioen van het huis':'Definitieve aanslag',tekst:fin?`${w.n} is vastgesteld als rijmkampioen. Bezwaar maken kan tot middernacht, bij de voordeur.`:null,knoppen:fin?[['weer','Nog een toernooi'],['stop','Stoppen']]:[['door','Naar het schema'],['stop','Stoppen']]});if(!q||q==='stop')return stopSpel();if(q==='weer'){if(!await nieuweBeat())return;return Vormen.toernooi()}}},
+async vrij(){const molen=new Molen();let ronde=0,eerst=true;const P=S.spelers;for(;;){ronde++;const l=[];P.forEach((p,i)=>{if(P.length>1||eerst)l.push({t:'aftel',len:eerst?8:S.stem?8:4,wie:p,onder:`Rondje ${ronde}`,boven:'Aan de beurt'});eerst=false;l.push(maakBeurt(molen,p,{x:{nr:ronde,onder:P.length>1?`Hierna: ${P[(i+1)%P.length].n}`:''}}))});if(!await Toneel.speel(couplet(l,{kop:'Freestyle',namen:[]})))return}},
+async keten(){for(;;){const r=await Toneel.speel(keten());if(!r)return;const k=await uitslag({win:r.win,verl:r.verl,tekst:`${r.win.n} hield het ${r.n} woorden vol.`,groot:true,knoppen:[['weer','Nog een keer'],['stop','Stoppen']]});if(!k||k==='stop')return stopSpel();if(!await nieuweBeat())return}},
+async plaatjes(){for(;;){const sc=[];for(const p of S.spelers){const n=await Toneel.speel(plaatjes(p));Muziek.tempo(1);if(n==null)return;sc.push([p,n]);const laatste=p===S.spelers.at(-1);if(!laatste){const k=await Toneel.speel({begin(){Toneel.paneel(`<h1>${esc(p.n)} haalde niveau ${n}</h1><p>${n<2?'De inspecteur is teleurgesteld maar niet verbaasd.':n<5?'Voldoende voor een voorlopige teruggave.':'Dit is verdacht goed. Er volgt een onderzoek.'}</p><div class="rij"><button class="knop" data-hoofd data-a="ga">Nu ${esc(S.spelers[S.spelers.indexOf(p)+1].n)}</button></div>`,'midden')},tik(){},actie(k){this.klaar(k)}});if(!k)return}}
+ sc.sort((a,b)=>b[1]-a[1]);const k=await uitslag({win:sc[0][0],verl:sc.length>1?sc.at(-1)[0]:null,groot:true,tekst:sc.map(([p,n])=>`${p.n}: niveau ${n}`).join(', ')+'.',knoppen:[['weer','Nog een keer'],['stop','Stoppen']]});if(!k||k==='stop')return stopSpel();if(!await nieuweBeat())return}},
+};
+const nieuweBeat=async()=>{if(S.wissel){const nu=Muziek.nu?.sleutel,soort=S.beat.split(':')[0],ijk=opslag.lees('rijm-ijk',{}),goed=opslag.lees('rijm-yt-goed',{});let o=soort==='mp3'?Muziek.bestanden.map(x=>'mp3:'+x.id):soort==='yt'?[...BEKEND,...opslag.lees('rijm-links',[])].filter(x=>ijk[goed[x.id]]).map(x=>'yt:'+x.id):[];o=o.filter(x=>x!==nu);if(!o.length)o=BEATS.map(x=>'eigen:'+x.id).filter(x=>x!==nu);return Toneel.beat(kies(o))}Muziek.dof(false);return true};
+const schemaHtml=(R,naam,nr,ni)=>`<div class="schema">${R.map((l,r)=>`<div><h2>${naam(r)}</h2>${l.map((x,i)=>`<p class="${r===nr&&i===ni?'nu':''}">${[0,1].map(k=>`<span class="${x[2]&&x[k]?(x[2]===x[k]?'w':'v'):''}">${x[k]?esc(x[k].n):x[k]===null?'vrij':'…'}</span>`).join('')}</p>`).join('')}</div>`).join('')}</div>`;
+
+// afvalrace: om de beurt een rijmwoord
+function keten(){const L=S.spelers.map(p=>({p,l:3})),mo=new Molen(),basis=S.bpl===2?8:S.bpl===1?4:2;let beurt=0,tb=0,len=basis,groep,fase='start',tot=0,n=0,over,vorige=null,w=0,uitv=null;const leef=()=>L.filter(x=>x.l>0);
+ const volg=(x,d=1)=>{let i=L.indexOf(x);do i=(i+d+L.length)%L.length;while(L[i].l<=0);return L[i]};let nu=L[0];
+ const teken=()=>{const v=volg(nu);Toneel.pod.acteurs=[kostuum(nu.p,L.indexOf(nu),{sp:nu.p,x:.15,y:.97,h:HOOG[nu.p.p],actief:true,dans:1,spiegel:POPPEN[nu.p.p].kant<0}),kostuum(v.p,L.indexOf(v),{sp:v.p,x:.88,y:.97,h:HOOG[v.p.p]*.6,dans:.5,spiegel:POPPEN[v.p.p].kant>0})];$('.wie',Toneel.vel).textContent=nu.p.n;$('.straks',Toneel.vel).textContent=`Hierna: ${v.p.n}`;$$('.levens span',Toneel.vel).forEach((e,i)=>{e.className=(L[i]===nu?'nu ':'')+(L[i].l<=0?'dood':'');$('em',e).textContent='✉'.repeat(L[i].l)})};
+ const woord=()=>{groep=mo.groep(4)||[mo.los()];w++;len=Math.max(2,basis-(w>4?basis/4:0)-(w>9?basis/4:0));Toneel.paneel(`<p>Rijmt op</p><h1 class="reus geel">${esc(groep[0])}</h1><h2 class="wie"></h2><div class="meter"><i></i></div><p class="straks"></p><div class="levens">${L.map(x=>`<span>${esc(x.p.n)} <em></em></span>`).join('')}</div>`,'midden');teken();spreek(groep[0],.6)};
+ return{begin(){Toneel.kop('Afvalrace','Elke beurt een nieuw rijmwoord');Toneel.namen([]);Toneel.hint(`<button data-a="fout">Fout, te laat of al gezegd ${toets('spatie')}</button>`)},
+ tik(b){if(b<0)return;if(fase==='start'){fase='loop';woord();tb=b<4?4:Math.ceil(b/4)*4;vorige=null}
+  if(fase==='boete'){if(b>=tot){if(leef().length<2){this.klaar({win:leef()[0]?.p||uitv.p,verl:uitv.p,n});return}nu=uitv.l>0?uitv:volg(uitv);woord();tb=tot+4;vorige=null;fase='loop'}return}
+  const t=b-tb;if(t<0){$('.meter i',Toneel.vel).style.width='0';return}if(t>=len){vorige=nu;nu=volg(nu);tb+=len;n++;sfx('tel');teken()}const u=(b-tb)/len;$('.meter i',Toneel.vel).style.width=klem(u)*100+'%';const a=Toneel.pod.acteurs[0];if(a)a.bek=rapBek(b,1)*(u>.1?1:0);over=b},
+ fout(){if(fase!=='loop'||over==null||over<tb)return;const t=over-tb,x=vorige&&t<Math.min(1,len*.25)?vorige:nu;x.l--;uitv=x;fase='boete';tot=Math.ceil((over+5)/4)*4;sfx('fout');if(S.gek>1)Toneel.pod.schrik=.9;else sfx('knor');Toneel.pod.acteurs=[kostuum(x.p,0,{sp:x.p,x:.15,y:.98,h:HOOG[x.p.p]*.95,dans:.1,hoed:null,ketting:0,spiegel:POPPEN[x.p.p].kant<0})];const bo=boete();Toneel.paneel(`<p>${x.l>0?`Nog ${getal(x.l)} ${x.l===1?'leven':'levens'}`:'Definitief afgewezen'}</p><h1 class="reus">${esc(x.p.n)}</h1>${bo?`<p class="boete">${esc(bo)}</p>`:''}<p>Had gekund: ${groep.slice(1,6).map(esc).join(', ')||'niks, dit rijmt nergens op'}.</p>`,'midden')},
+ toets(k){if(k===' '){this.fout();return true}},actie(k){if(k==='fout')this.fout()}}}
+
+// plaatjes: zeg op elke tel wat je ziet
+function plaatjes(p){let niv=0,tb=0,fase='',vakken=[],laatste=-1,b0=0,klaar=false;const eigen=Muziek.nu?.soort!=='yt';
+ const nieuw=b=>{niv++;const u=Math.min(2+Math.floor((niv-1)/1.5),5),bron=schud(PLAATJES.filter(g=>g.length>=Math.min(u,4)))[0]||PLAATJES[0],set=schud(bron).slice(0,u);let l=[...set];while(l.length<8)l.push(kies(set));vakken=schud(l).slice(0,8);for(let i=2;i<8;i++)if(vakken[i]===vakken[i-1]&&vakken[i]===vakken[i-2])vakken[i]=kies(set.filter(x=>x!==vakken[i]))||vakken[i];if(eigen&&niv>3)Muziek.tempo(Math.min(1.45,1+(niv-3)*.06));
+  Toneel.kop('Plaatjes',`${p.n}, niveau ${niv}`);Toneel.paneel(`<div class="fkop"><b>Niveau ${niv}</b><span>${esc(p.n)}</span><span class="rn">Kijk goed</span></div><div class="vakken">${vakken.map(v=>`<div><span>${v.e}</span><b>${niv<4?esc(v.w):''}</b></div>`).join('')}</div>`,'form plaat')};
+ return{begin(){Toneel.namen([]);Toneel.hint(`<button data-a="fout">Fout ${toets('spatie')}</button>`);Toneel.pod.acteurs=[kostuum(p,0,{sp:p,x:.14,y:.97,h:HOOG[p.p],actief:true,dans:1,spiegel:POPPEN[p.p].kant<0}),{pop:p.p==='papa'?'peppa':'papa',x:.88,y:.97,h:.6,dans:.5,hoed:'pet',ketting:1,spiegel:p.p!=='papa'}];Toneel.kop('Plaatjes',p.n);Toneel.paneel(`<p>Zeg elk plaatje op de beat</p><h1 class="reus">${esc(p.n)}</h1><div class="aftel"></div>`,'midden');spreek(`${p.n}. Zeg wat u ziet, op de beat.`,.6)},
+ tik(b){this.b=b;if(b<8||klaar){if(b>=4&&b<8){const r=8-Math.floor(b);if(r!==laatste){laatste=r;$('.aftel',Toneel.vel).innerHTML=`<b>${r}</b>`;sfx('tel')}}return}const t=b-8,ron=Math.floor(t/12),q=t-ron*12;if(ron+1!==niv){nieuw(b);laatste=-1;sfx('kassa')}
+  const k=q<4?-1:Math.floor(q-4);if(k!==laatste&&k>=0){laatste=k;$('.rn',Toneel.vel).textContent='Zeg het';$$('.vakken div',Toneel.vel).forEach((e,i)=>{e.classList.toggle('nu',i===k);e.classList.toggle('af',i<k)})}const a=Toneel.pod.acteurs[0];if(a)a.bek=k>=0?Math.sin(Math.min(1,(q%1)*1.6)*Math.PI)*.9:0},
+ fout(){if(klaar||!niv)return;klaar=true;sfx('fout');if(S.gek>1)Toneel.pod.schrik=.9;const u=this.b-8-(niv-1)*12<1&&niv>1?niv-2:niv-1;$('.rn',Toneel.vel).textContent='Fout';setTimeout(()=>this.klaar(u),900)},toets(k){if(k===' '){this.fout();return true}},actie(k){if(k==='fout')this.fout()}}}
