@@ -1,42 +1,88 @@
-# Rijmcontrole
+<div align="center">
 
-Een rap-feestspel van de Beschonkendienst, voor oud en nieuw. Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
+# 🎤 Rijmcontrole
 
-## Spelen
+**Het rap-feestspel waarin varkens de microfoon doorgeven.**<br>
+Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 
-Open `index.html` in Chrome, op een laptop met een tv, beamer en goede speaker. Zet er een webserver onder als je nummers van YouTube wilt gebruiken, bijvoorbeeld GitHub Pages of:
+<a href="https://roman-james.github.io/beschonkendienst/rijmcontrole/"><img src="screenshots/knop-speel.png" height="48" alt="Speel nu"></a>
+&nbsp;
+<a href="#spelvormen"><img src="screenshots/knop-vormen.png" height="48" alt="Bekijk de spelvormen"></a>
+
+<a href="https://roman-james.github.io/beschonkendienst/rijmcontrole/"><img src="screenshots/start.webp" width="900" alt="Startpagina van Rijmcontrole met een giraf en drie varkens met gouden kettingen"></a>
+
+</div>
+
+## Zo speel je
+
+1. **Open het spel** in Chrome, op een laptop met een tv of beamer en een goede speaker.
+2. **Kies een spelvorm** en vul de namen in.
+3. **Kies een beat** en klik op "Ondertekenen en beginnen".
+4. **Rap elke regel** zo dat hij eindigt op het gele woord. Het publiek wijst de winnaar aan.
+
+Geen zin om iets in te stellen? Klik op de startpagina op "Begin nu".
+
+<img src="screenshots/instellen.webp" width="800" alt="Scherm waarop je de spelvorm en de spelers kiest">
+
+## Spelvormen
+
+| 1 tegen 1 | Toernooi |
+| :---: | :---: |
+| <img src="screenshots/1-tegen-1.webp" alt="Twee varkens in een battle, met vier rijmwoorden op het scherm"> | <img src="screenshots/toernooi.webp" alt="Afvalschema met halve finale en finale"> |
+| Om de beurt rappen, het publiek kiest. Met meer spelers blijft de winnaar staan. | Afvalschema voor 3 tot 16 spelers. |
+| **Afvalrace** | **Plaatjes** |
+| <img src="screenshots/afvalrace.webp" alt="Rijmwoord met een aflopende tijdbalk"> | <img src="screenshots/plaatjes.webp" alt="Acht plaatjes die je op de beat opnoemt"> |
+| Elke beurt een nieuw rijmwoord. Te laat of al gezegd kost een leven. | Plaatjes op de beat opnoemen, elk niveau sneller. |
+
+En **Freestyle**: om de beurt rappen, zonder winnaar.
+
+## Beats
+
+| Soort | Aantal | Goed om te weten |
+| --- | --- | --- |
+| Eigen beats | 12 | Voor dit spel gemaakt, werken zonder internet |
+| Bekende instrumentals | 19 | Via de speler van YouTube, dus met internet |
+| Zelf toevoegen | Zoveel je wilt | Plak een YouTube-link of kies een mp3 van je computer |
+
+> [!TIP]
+> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een eigen beat in.
+
+## Eigen woorden
+
+Vul bij Woorden je eigen rijmwoorden in: één groep per regel, met komma's ertussen. Met de knop "Kopieer link met deze woorden" neem je ze mee naar een andere computer.
+
+## Meer weten
+
+<details>
+<summary><b>De winnaar kiezen met de applausmeter</b></summary>
+
+<br>
+
+De applausmeter gebruikt de microfoon en meet voor wie het publiek het hardst schreeuwt. Hij werkt alleen via `https` of `localhost` en neemt niets op.
+
+</details>
+
+<details>
+<summary><b>Op je eigen computer draaien</b></summary>
+
+<br>
+
+Download deze map en open `index.html` in Chrome. Voor de nummers van YouTube is een webserver nodig:
 
 ```
 python3 -m http.server
 ```
 
-en ga dan naar `http://localhost:8000`.
+Ga daarna naar `http://localhost:8000`.
 
-| Spelvorm | Wat je doet |
-| --- | --- |
-| 1 tegen 1 | Om de beurt rappen, het publiek wijst de winnaar aan. Met meer spelers blijft de winnaar staan. |
-| Toernooi | Afvalschema voor 3 tot 16 spelers. |
-| Freestyle | Om de beurt, zonder winnaar. |
-| Afvalrace | Elke beurt een nieuw rijmwoord. Te laat of al gezegd kost een leven. |
-| Plaatjes | Plaatjes op de beat opnoemen, elk niveau sneller. |
+</details>
 
-De winnaar kies je zelf, of met de geluidsmeter. Die gebruikt de microfoon, werkt alleen via `https` of `localhost`, en neemt niets op.
+<details>
+<summary><b>Zelf aanpassen</b></summary>
 
-## Beats
+<br>
 
-- **Eigen beats:** 12 stuks, zelf gemaakt. Werken zonder internet.
-- **Bekende instrumentals:** 19 stuks, via de speler van YouTube. Er zit geen muziek van anderen in deze map.
-- **Zelf toevoegen:** plak een YouTube-link of kies een mp3 van je eigen computer. De mp3 blijft in je browser.
-
-Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Dat wordt onthouden. Doe dit voor het feest, op de computer waarop je speelt. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een eigen beat in.
-
-## Eigen woorden
-
-Op de pagina kan het bij Woorden: één groep rijmwoorden per regel, met komma's ertussen. Met de knop "Kopieer link met deze woorden" neem je ze mee naar een andere computer.
-
-De vaste woorden staan in `js/woorden.js`, in dezelfde vorm.
-
-## Bestanden
+Er is niets te bouwen of te installeren.
 
 | Bestand | Inhoud |
 | --- | --- |
@@ -47,10 +93,14 @@ De vaste woorden staan in `js/woorden.js`, in dezelfde vorm.
 | `js/toneel.js` | De spelvormen |
 | `js/spel.js` | De pagina's en instellingen |
 
-Er is niets te bouwen of te installeren.
+</details>
 
-## Goed om te weten
+## Ook leuk: Beschonkendienst
 
-Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel.
+Zestien korte minigames voor teams, met aan het eind een officiële uitslag over wie het meest beschonken is.
 
-De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.
+<a href="https://roman-james.github.io/beschonkendienst/"><img src="screenshots/knop-dienst.png" height="48" alt="Speel Beschonkendienst"></a>
+
+---
+
+<sub>Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.</sub>
