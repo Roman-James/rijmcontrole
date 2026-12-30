@@ -1,10 +1,11 @@
 // Pagina's, instellingen en opstarten
 const SNUIT='<svg viewBox="0 0 48 40" fill="#fff" aria-hidden="true"><path d="M8 3 16 12 6 16ZM40 3 32 12 42 16Z"/><ellipse cx="24" cy="24" rx="20" ry="14"/><ellipse cx="17" cy="24" rx="4" ry="6" fill="#154273"/><ellipse cx="31" cy="24" rx="4" ry="6" fill="#154273"/></svg>';
 const rustig=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const STAND={vorm:'battle',spelers:[{n:'Speler 1',p:'peppa'},{n:'Speler 2',p:'papa'}],beat:'eigen:btw',wissel:true,pakketten:Object.keys(PAKKETTEN).filter(k=>PAKKETTEN[k].aan),eigen:'',alleenEigen:false,namen:false,bpl:1,regels:4,rondes:2,schema:'paar',zicht:'blok',zelfde:false,jury:'kies',heffing:1,boete:'slok',gek:rustig?0:1,stem:true,lipsync:false,volume:.8};
+const STAND={vorm:'battle',spelers:[{n:'Speler 1',p:'peppa'},{n:'Speler 2',p:'papa'}],beat:'eigen:truepros',wissel:true,pakketten:Object.keys(PAKKETTEN).filter(k=>PAKKETTEN[k].aan),eigen:'',alleenEigen:false,namen:false,bpl:1,regels:4,rondes:2,schema:'paar',zicht:'blok',zelfde:false,jury:'kies',heffing:1,boete:'slok',gek:rustig?0:1,stem:true,lipsync:false,volume:.8};
 window.S={...STAND,...opslag.lees('rijmcontrole-1',{})};
 // oude stand (twee maten per regel) eenmalig omzetten naar vier blokjes op vier tellen
 if(!opslag.lees('rijm-blokjes',0)){S.bpl=1;opslag.zet('rijm-blokjes',1)}
+if(!Muziek.info(S.beat)&&!S.beat?.startsWith('mp3:'))S.beat=STAND.beat;
 S.spelers=(S.spelers||[]).filter(p=>p&&POPPEN[p.p]);if(!S.spelers.length)S.spelers=structuredClone(STAND.spelers);
 const bewaar=()=>opslag.zet('rijmcontrole-1',S);Muziek.volume=S.volume;
 const VORMEN={
@@ -21,7 +22,7 @@ function melding(t){const m=$('#melding');m.textContent=t;m.hidden=false;clearTi
 const seg=(k,l)=>`<div class="seg" role="group">${l.map(([v,t])=>`<button type="button" data-zet="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${S[k]===v}">${t}</button>`).join('')}</div>`;
 const rij=(t,sub,k,l)=>`<div class="optie"><div><b>${t}</b><small>${sub}</small></div>${seg(k,l)}</div>`;
 const vink=(k,t,sub='')=>`<label class="vink"><input type="checkbox" data-vink="${k}" ${S[k]?'checked':''}><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></label>`;
-const beatNaam=()=>{const b=Muziek.info(S.beat);return b?b.n:'Nog Steeds B.T.W.'};
+const beatNaam=()=>{const b=Muziek.info(S.beat);return b?b.n:'True Pros'};
 const woordTal=()=>S.pakketten.reduce((a,k)=>a+(PAKKETTEN[k]?groepen(k).flat().length:0),0)+S.eigen.split(/[\n,;]/).filter(x=>x.trim()).length;
 function duur(){const b=Muziek.info(S.beat)?.bpm||92,maat=240/b,n=S.spelers.length,v=S.regels*S.bpl*maat+(S.stem?2:1)*maat,m=S.rondes*2*v+15;const s={battle:m,toernooi:(n-1)*(m+12)+2*v,keten:n*45,plaatjes:n*60}[S.vorm];return s?`ongeveer ${s<90?Math.round(s/10)*10+' seconden':Math.round(s/60)+' minuten'}`:'net zo lang als u wilt'}
 const mag=()=>{const v=VORMEN[S.vorm],n=S.spelers.filter(p=>p.n.trim()).length;return n<v.min?`Voor ${v.n.toLowerCase()} zijn minstens ${getal(v.min)} spelers nodig.`:''};
@@ -57,8 +58,8 @@ ${rij('Waanzin','Het hoogste niveau heeft veel beweging en onverwachte koppen.',
 ${vink('zelfde','Beide rappers krijgen dezelfde woorden')}${vink('stem','Omroepstem',stemNl?(stemNl.localService?'Leest namen en boetes voor.':'Leest namen en boetes voor met de onlinestem van uw browser.'):'Deze browser heeft geen Nederlandse stem.')}${vink('lipsync','Varkens rappen mee met uw stem','Gebruikt de microfoon om de bek te bewegen.')}</section>
 </main><div class="onderbalk"><div class="in"><p><b>${v.n}</b><span class="duur"></span></p><button class="knop" data-doe="start">Ondertekenen en beginnen</button></div></div>${voetHtml()}`}
 function beatsHtml(){const l=opslag.lees('rijm-links',[]),r=(s,n,a,b,x='')=>`<li class="${S.beat===s?'aan':''}"><button class="kiesbeat" data-beat="${s}" aria-pressed="${S.beat===s}"><b>${esc(n)}</b><small>${esc(a)}</small></button><span class="bpm">${b?Math.round(b):'?'} bpm</span>${x}<button class="luister" data-luister="${s}" aria-label="Luister naar ${esc(n)}">▶</button></li>`;const wegk=s=>`<button class="luister" data-beatweg="${s}" aria-label="Verwijderen">×</button>`;
- return `<div class="beatkol"><div><h3>Beats van het huis</h3><p>Voor dit spel gemaakt. Doen het altijd, ook zonder internet.</p><ul class="beats">${BEATS.map(b=>r('eigen:'+b.id,b.n,b.s,b.bpm)).join('')}</ul></div>
-<div><h3>Bekende instrumentals</h3><p>Via YouTube, dus met internet en soms reclame. De eerste keer tikt u even mee op de beat.</p><ul class="beats">${BEKEND.map(b=>r('yt:'+b.id,b.n,b.a,b.bpm)).join('')}</ul></div>
+ return `<div class="beatkol"><div><h3>Klaar om te spelen</h3><p>Echte beats van echte producers. Lopen meteen op de tel, zonder intikken.</p><ul class="beats">${BEATS.map(b=>r('eigen:'+b.id,b.n,b.s,b.bpm)).join('')}</ul></div>
+<div><h3>Bekende instrumentals</h3><p>De echte klassiekers, via YouTube. De eerste keer tikt u vier tellen mee, daarna onthoudt het spel de beat.</p><ul class="beats">${BEKEND.map(b=>r('yt:'+b.id,b.n,b.a,b.bpm)).join('')}</ul></div>
 <div><h3>Zelf meebrengen</h3><p>Een mp3 van uw computer of een link van YouTube.</p><label class="wit bestand">Mp3 kiezen<input type="file" accept="audio/*" multiple data-mp3></label><form data-form="yt" class="ytlink"><input type="text" id="yturl" placeholder="YouTube-link" aria-label="YouTube-link"><button class="wit">Toevoegen</button></form><ul class="beats">${Muziek.bestanden.map(b=>r('mp3:'+b.id,b.n,'Eigen mp3',b.bpm,wegk('mp3:'+b.id))).join('')}${l.map(b=>r('yt:'+b.id,b.n,b.a,b.bpm,wegk('yt:'+b.id))).join('')}</ul></div></div>`}
 function dossier(){const d=Object.entries(opslag.lees('rijm-dossier',{})).sort((a,b)=>b[1].w-a[1].w||a[1].v-b[1].v);return `${kopHtml()}<main class="in aangifte"><p class="kruimel"><button data-ga="home">Home</button> › Dossier</p><h1>Dossier</h1>${d.length?`<table><tr><th>Naam</th><th>Gewonnen</th><th>Verloren</th></tr>${d.map(([n,x])=>`<tr><td>${esc(n)}</td><td>${x.w}</td><td>${x.v}</td></tr>`).join('')}</table><p><button class="wit" data-doe="wis">Dossier vernietigen</button></p>`:'<p>Er is nog niemand veroordeeld. Speel een partij, dan komt de uitslag hier te staan.</p><p><button class="knop" data-ga="home">Naar de spelvormen</button></p>'}</main>${voetHtml()}`}
 
@@ -85,7 +86,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.pakket){const i=S.pakketten.indexOf(d.pakket);i<0?S.pakketten.push(d.pakket):S.pakketten.splice(i,1);b.setAttribute('aria-pressed',i<0);ververs()}
  else if(d.beat){S.beat=d.beat;$$('.beats li').forEach(l=>{const a=$('.kiesbeat',l),z=a.dataset.beat===d.beat;l.classList.toggle('aan',z);a.setAttribute('aria-pressed',z)});ververs()}
  else if(d.luister)luister(d.luister,b);
- else if(d.beatweg){const[s,id]=d.beatweg.split(':');if(s==='mp3'){Muziek.bestanden=Muziek.bestanden.filter(x=>x.id!==id);kluis.weg(id).catch(()=>{})}else opslag.zet('rijm-links',opslag.lees('rijm-links',[]).filter(x=>x.id!==id));if(S.beat===d.beatweg)S.beat='eigen:btw';toon('aangifte',null)}
+ else if(d.beatweg){const[s,id]=d.beatweg.split(':');if(s==='mp3'){Muziek.bestanden=Muziek.bestanden.filter(x=>x.id!==id);kluis.weg(id).catch(()=>{})}else opslag.zet('rijm-links',opslag.lees('rijm-links',[]).filter(x=>x.id!==id));if(S.beat===d.beatweg)S.beat='eigen:truepros';toon('aangifte',null)}
  else if(d.doe)({erbij(){erbij();toon('aangifte',null);$$('[data-naam]').at(-1)?.select()},start:()=>startSpel(),direct(){startSpel('vrij','eigen:'+kies(BEATS).id)},
   vol(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})},wis(){opslag.zet('rijm-dossier',{});toon('dossier')},
   snuit(){Muziek.wek();sfx('gil');const v=$('#venster');v.innerHTML=`<img src="img/pluis.webp" alt="Een pluizig varken van heel dichtbij"><div><h2>Welkom terug</h2><p>U bent herkend aan uw snuit. Een wachtwoord is niet nodig, wij waren al binnen.</p><button class="knop" data-doe="dicht">Oké</button></div>`;v.showModal()},dicht(){$('#venster').close()},

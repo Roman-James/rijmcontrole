@@ -18,7 +18,7 @@ Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 1. **Open het spel** in Chrome, op een laptop met een tv of beamer en een goede speaker.
 2. **Kies een spelvorm** en vul de namen in.
 3. **Kies een beat** en klik op "Ondertekenen en beginnen".
-4. **Rap elke regel** zo dat hij eindigt op het gele woord. Het publiek wijst de winnaar aan.
+4. **Rap elke regel** in vier tellen. Elk blokje is één tel en op het vierde blokje valt het rijmwoord. Het publiek wijst de winnaar aan.
 
 Geen zin om iets in te stellen? Klik op de startpagina op "Begin nu".
 
@@ -40,12 +40,12 @@ En **Freestyle**: om de beurt rappen, zonder winnaar.
 
 | Soort | Aantal | Goed om te weten |
 | --- | --- | --- |
-| Eigen beats | 12 | Voor dit spel gemaakt, werken zonder internet |
+| Klaar om te spelen | 15 | Echte beats van producers, meteen op de tel |
 | Bekende instrumentals | 19 | Via de speler van YouTube, dus met internet |
 | Zelf toevoegen | Zoveel je wilt | Plak een YouTube-link of kies een mp3 van je computer |
 
 > [!TIP]
-> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een eigen beat in.
+> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 15 beats in. Van een eigen mp3 meet het spel het tempo zelf.
 
 ## Eigen woorden
 
@@ -67,7 +67,7 @@ De applausmeter gebruikt de microfoon en meet voor wie het publiek het hardst sc
 
 <br>
 
-Download deze map en open `index.html` in Chrome. Voor de nummers van YouTube is een webserver nodig:
+Download deze map en start daarin een webserver. Zonder webserver kan de browser de beats niet laden.
 
 ```
 python3 -m http.server
@@ -87,7 +87,7 @@ Er is niets te bouwen of te installeren.
 | Bestand | Inhoud |
 | --- | --- |
 | `js/woorden.js` | Woorden, boetes en teksten |
-| `js/beats.js` | De eigen beats en de lijst met bekende nummers |
+| `js/beats.js` | De lijst met beats en bekende nummers |
 | `js/poppen.js` | De poppen en het decor |
 | `js/muziek.js` | Afspelen, tempo en microfoon |
 | `js/toneel.js` | De spelvormen |
@@ -103,4 +103,4 @@ Zestien korte minigames voor teams, met aan het eind een officiële uitslag over
 
 ---
 
-<sub>Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.</sub>
+<sub>Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats zijn van C da 76er en Abudtone (CC BY-NC-SA 3.0), zie `beats/LICENTIE.md`. De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.</sub>

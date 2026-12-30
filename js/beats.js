@@ -1,4 +1,4 @@
-// Eigen beats: worden in de browser gemaakt met Web Audio, dus geen samples en geen gedoe met rechten.
+// Effecten met Web Audio, de lijst met beats en de tempometer voor eigen mp3's.
 const SR=44100,mf=m=>440*2**((m-69)/12);
 const ruisBuf={};const ruis=(c,s=2)=>{const k=c.sampleRate+'-'+s;if(!ruisBuf[k]){const n=Math.floor(c.sampleRate*s),d=new Float32Array(n);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;ruisBuf[k]=d}const b=c.createBuffer(1,ruisBuf[k].length,c.sampleRate);b.copyToChannel(ruisBuf[k],0);return b};
 const vorm=(k)=>{const n=1024,a=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;a[i]=Math.tanh(k*x)/Math.tanh(k)}return a};
@@ -42,76 +42,25 @@ hoorn(c,u,t,d=.5,v=1){const g=G(c,0,F(c,'bandpass',1300,.5,u));env(g.gain,t,.012
 sirene(c,u,t,d,v=1){const g=G(c,0,F(c,'lowpass',2600,1,u));env(g.gain,t,.1,v*.08,d*.9,.1);const o=O(c,'square',500,t,d+.4,g);for(let i=0;i<d*2;i++){o.frequency.linearRampToValueAtTime(i%2?500:1050,t+(i+1)*.5)}},
 };
 
-// partituur-hulp: s = tel in zestienden over 8 maten
-function band(c,b,uit){const st=60/b.bpm/4,sw=b.swing||0;const galm=c.createConvolver();{const n=Math.floor(SR*1.7),ir=c.createBuffer(2,n,SR);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*.5}galm.buffer=ir}galm.connect(G(c,.55,uit));
- const dr=G(c,1.25,uit),mu=G(c,1,uit),ba=G(c,.6,uit),nat=G(c,1,galm);
- {const breed=F(c,'highpass',350,.6);mu.connect(breed);for(const[dt,p,v]of[[.013,-.9,.5],[.021,.9,.5]]){const d=c.createDelay(.1);d.delayTime.value=dt;breed.connect(d);d.connect(G(c,v,P(c,p,uit)))}mu.gain.value=1}
- const vol={hat:2.3,open:2.2,shake:2.4,snare:1.45,clap:1.5,rim:1.6,plop:1.5,knor:1.4,hee:1.5};const T=s=>{const h=Math.floor(s),f=s-h;return(h+(h%2?sw:0)+f)*st};
- const B={c,dr,mu,ba,nat,st,T,I,
- // d('kick','x...',opties): patroon over n maten, 8 maten lang herhaald; X hard, x gewoon, o zacht, r roffel
- d(ins,pat,{n=1,van=0,tot=8,v=1,o,pan=0,nat:w=0}={}){pat=pat.replace(/\s/g,'');const L=n*16/pat.length,doel=pan?P(c,pan,dr):dr;const w2=w?G(c,w,nat):null;for(let m=van;m<tot;m+=n)for(let i=0;i<pat.length;i++){const k=pat[i];if(k==='.')continue;const s=m*16+i*L,vv=v*(vol[ins]||1)*({X:1.15,x:.95,o:.5,r:.7}[k]||.8);if(k==='r')for(let q=0;q<4;q++){I[ins](c,doel,T(s)+q*L*st/4,vv*(.55+q*.13),o)}else{I[ins](c,doel,T(s),vv,o);if(w2)I[ins](c,w2,T(s),vv,o)}}},
- // m('piano',[[tel,noten,duur],...])
- m(ins,l,{v=1,o,nat:w=.25,pan=0,maat=0,her=1,stap=0,bus}={}){const g=G(c,1.7,pan?P(c,pan,bus||mu):bus||mu);if(w)g.connect(G(c,w,nat));for(let h=0;h<her;h++)for(const[s,n,d]of l)I[ins](c,g,T(maat*16+h*stap*16+s),n,d*st,v,o)},
- b(l,{v=1,o,maat=0,her=1,stap=0,ins='bas'}={}){for(let h=0;h<her;h++)for(const[s,n,d,gl]of l)I[ins](c,ba,T(maat*16+h*stap*16+s),n,d*st,v,{...o,glij:gl})},
- pomp(pat,diep=.45,n=1){pat=pat.replace(/\s/g,'');const L=n*16/pat.length;for(let m=0;m<8;m+=n)for(let i=0;i<pat.length;i++)if(pat[i]!=='.'){const t=T(m*16+i*L);mu.gain.setValueAtTime(diep,t);mu.gain.linearRampToValueAtTime(1,t+.2)}},
- kraak(v=.02){const g=G(c,v,uit),n=Math.floor(8*16*st*SR),bu=c.createBuffer(1,n,SR),d=bu.getChannelData(0);let y=0;for(let i=0;i<n;i++){y=y*.985+(Math.random()*2-1)*.03;d[i]=y+(Math.random()<.00022?(Math.random()*2-1)*8:0)}const s=c.createBufferSource();s.buffer=bu;s.connect(F(c,'highpass',500,.5,g));s.start(0)}};return B}
-
+// Echte beats van producers, vrij te delen (zie beats/LICENTIE.md). Elke mp3 is een lus van "maten" maten.
+// Tel 1 ligt op 0,2 seconde: daarvoor en daarna zit een stukje overloop, zodat de lus nergens hapert.
 const BEATS=[
-{id:'btw',n:'Nog Steeds B.T.W.',s:'West Coast, 2001-geluid',bpm:93,m(B){
- B.d('kick','x.....x...x.....',{v:1.05});B.d('kick','.............o..',{n:2,van:1});B.d('snare','....X.......X...',{v:.75});B.d('clap','....x.......x...',{v:.55,nat:.15});B.d('hat','x.x.x.x.x.x.x.x.',{v:.75,pan:.2});B.d('open','..............x.',{n:2,v:.6});B.d('shake','xoxoxoxoxoxoxoxo',{v:.8,pan:-.3});
- const k=[[61,64,68],[61,64,69],[61,66,69],[60,63,68]],r=[[0,2],[3,2],[6,1.6],[8,1.4],[11,2],[14,1.5]];k.forEach((a,i)=>{B.m('stab',r.map(([s,d])=>[s,a.map(x=>x+(s===11?12:0)),d+1]),{maat:i,her:2,stap:4,v:1.05});B.m('piano',r.map(([s,d])=>[s,[a[0]-12,a[2]],d]),{maat:i,her:2,stap:4,v:.55})});
- B.b([[0,37,4],[6,37,3],[10,37,2],[14,35,2],[16,33,4],[22,33,3],[26,33,3],[32,30,4],[38,30,3],[42,30,2],[46,32,2],[48,32,4],[54,32,3],[58,36,3],[62,36,2]],{her:2,stap:4,v:.8});
- B.I.fluit(B.c,B.mu,[[64,80],[67,85],[70,83],[76,80],[80,81],[86,80],[90,76],[96,78],[102,81],[106,80],[112,75],[118,78],[122,80]].map(([s,m],i,a)=>[B.T(s),m,((a[i+1]?.[0]??127)-s)*B.st]),1);B.pomp('x.....x...x.....',.7)}},
-{id:'pt2',n:'Aangifte Pt. II',s:'Donker, New York jaren 90',bpm:94,swing:.12,m(B){
- B.d('kick','x..x......x.....',{v:1.1,o:{f:48,d:.3}});B.d('kick','.......o........',{n:1,van:4});B.d('snare','....X.......X..o',{v:1,o:{f:210,d:.2,h:1100},nat:.12});B.d('hat','xoxoxoxoxoxoxoxo',{v:.8});B.d('open','......x.........',{n:2,van:1,v:.5});
- const f=[[0,[50],3],[3,[57],3],[6,[56],4],[10,[53],3],[13,[52],3],[16,[50],3],[19,[58],3],[22,[57],4],[26,[56],6]];B.m('piano',f,{her:4,stap:2,v:1.1,o:{vals:14,lp:1500},nat:.4});B.m('piano',f.map(([s,n,d])=>[s,[n[0]+12],d]),{her:2,stap:2,maat:4,v:.4,o:{vals:20,lp:1900},nat:.7,pan:.3});
- B.b([[0,38,6],[10,38,4],[16,34,6],[26,33,5]],{her:4,stap:2,v:.95,o:{k:2,lp:400}});B.m('strijk',[[0,[74,77],14],[16,[73,76],15]],{maat:4,her:2,stap:2,v:.6,o:{lp:2400},nat:.6});B.kraak(.05)}},
-{id:'envelop',n:'Blauwe Envelop',s:'Jazzy boombap, zolderkamer',bpm:88,swing:.28,m(B){
- B.d('kick','x......x..x.....',{v:1,o:{d:.28}});B.d('snare','....x.......x...',{v:.7,o:{d:.13},nat:.1});B.d('rim','.......o.x......',{n:1,v:.35,pan:.3});B.d('hat','x.xox.x.x.xox.xo',{v:.6,pan:-.15});
- const a=[[50,57,60,65,69,76],[43,59,65,69,76],[48,55,59,64,71,74],[45,55,60,64,71]];a.forEach((n,i)=>B.m('rhodes',[[0,n.slice(1),7],[10,n.slice(2),3]],{maat:i,her:2,stap:4,v:1.05}));
- B.b([[0,38,4],[6,41,2],[8,45,3],[12,44,3],[16,43,4],[22,47,2],[24,50,3],[28,49,3],[32,48,4],[38,43,2],[40,40,3],[44,44,3],[48,45,4],[54,43,2],[56,40,3],[60,37,3]],{her:2,stap:4,ins:'contra',v:1});
- B.m('bel',[[2,77,5],[5,76,5],[8,72,6],[14,74,8],[34,79,5],[37,76,5],[40,74,6],[45,71,9]],{maat:4,v:.6,nat:.7,o:4});B.kraak(.09)}},
-{id:'dwang',n:'Dwangbevel',s:'Trap met heel veel laag',bpm:71,m(B){
- B.d('kick','x......x..x.....',{v:.9});B.d('snare','....X.......X...',{v:.7,o:{f:230}});B.d('clap','....x.......x...',{v:.6,nat:.2});B.d('hat','x.x.x.x.x.x.xxx.x.x.x.x.x.x.x.x.',{v:.75});B.d('hat','..........r...............r.....',{v:.7,n:2,pan:.25});B.d('hat','.............................rrr',{v:.7,n:4,van:0,pan:-.25});B.d('open','.....x..........',{n:2,v:.5});
- B.b([[0,29,6],[7,29,2.6],[10,32,5,29],[16,29,6],[23,27,2.6],[26,25,5,24],[32,25,6],[39,25,2.6],[42,29,5,32],[48,24,6],[55,24,2.6],[58,28,5,24]],{her:2,stap:4,v:1.1,o:{k:5,lp:1500}});
- const f=[[0,77,3],[1.5,80,3],[3,84,4],[6,83,3],[8,84,4],[11,80,3],[13,77,4],[16,77,3],[17.5,80,3],[19,85,4],[22,84,3],[24,80,4],[28,79,5]];B.m('bel',f,{her:4,stap:2,v:.75,nat:.6,o:2});B.m('koor',[[0,[53,60,65],15],[16,[49,56,65],15],[32,[49,53,61],15],[48,[48,55,64],15]],{her:2,stap:4,v:.4,nat:.7});B.pomp('x......x..x.....',.55)}},
-{id:'eigen',n:'Eigen Risico',s:'Drill, glijdende bas',bpm:71,m(B){
- B.d('kick','x.....x.........x..x......x.....',{v:.95});B.d('snare','....X.........X.',{v:.85,o:{f:240,d:.13},nat:.12});B.d('rim','.......o..o.....',{v:.45,pan:-.3});B.d('hat','x..x..x.x..x..x.x..x..x.x..x.rx.',{v:.75,pan:.15});
- B.b([[0,31,3],[3,31,2,43],[6,34,3,31],[9.5,29,2],[13,30,3,42],[16,31,3],[19,31,2,38],[22,27,4,26],[28,26,3.5,38],[32,31,3],[35,31,2,43],[38,34,3,39],[42,36,3,31],[45,30,3],[48,27,4],[54,26,4,38],[60,30,3.5,18]],{her:2,stap:4,v:1.1,o:{k:6,lp:1700}});
- B.m('strijk',[[0,[55,62,70],7],[8,[55,62,69],7],[16,[55,63,70],7],[24,[54,62,69],7]],{her:4,stap:2,v:1,o:{lp:1500,a:.06},nat:.5});B.m('stab',[[0,[79],1.5],[1.5,[82],1.5],[3,[86],2],[6,[85],1.5],[8,[86],2],[11,[82],1.5],[12.5,[81],2],[16,[79],1.5],[17.5,[82],1.5],[19,[87],2],[22,[86],2],[26,[78],3]],{her:4,stap:2,v:.7,nat:.6,o:{lp:3000}});B.pomp('x.....x.........x..x......x.....',.65)}},
-{id:'loket',n:'Loket Gesloten',s:'Crunk, meeschreeuwen verplicht',bpm:76,m(B){
- B.d('kick','x..x..x.x..x....',{v:1.05,o:{f:44,d:.5}});B.d('clap','....X.......X...',{v:.95,nat:.25});B.d('snare','....x.......x...',{v:.6});B.d('snare','........oooooxxX',{n:4,van:0,v:.45});B.d('hat','x.xxx.xxx.xxx.xx',{v:.7});B.d('hee','....X.......X...',{v:.75,nat:.3,van:0});B.d('hee','......x.......x.',{n:1,van:4,v:.5,pan:.4});
- const r=[[0,[64],1.5],[1.5,[64],1.5],[3,[65],2],[5,[64],1.5],[7,[71],2],[9,[70],1.5],[11,[67],2],[13,[65],2],[16,[64],1.5],[17.5,[64],1.5],[19,[65],2],[21,[64],1.5],[23,[74],2],[25,[72],1.5],[27,[71],4]];B.m('lead',r,{her:4,stap:2,v:1.25,nat:.2});B.m('lead',r.map(([s,n,d])=>[s,[n[0]-12],d]),{her:4,stap:2,v:.9,nat:0,o:{lp:1500}});
- B.b([[0,28,3],[3,28,2],[6,29,2],[8,28,3],[11,28,3],[16,28,3],[19,28,2],[22,31,2],[24,30,3],[27,29,4]],{her:4,stap:2,v:1.1,o:{k:4,lp:700}});B.I.sirene(B.c,B.mu,B.T(96),B.st*30,1)}},
-{id:'kas',n:'Zwarte Kas',s:'Phonk met koebellen',bpm:66,m(B){
- B.d('kick','X.....x.X..x....X.....x.X..x..x.',{n:1,v:1.05,o:{f:46,d:.32,k:7}});B.d('clap','....X.......X...',{v:.9,nat:.2});B.d('hat','xoxoxoxoxoxoxoxoxoxoxoxoxoxoxoxo',{v:.75});B.d('open','..x...x...x...x.',{v:.4});
- const f=[[0,66],[1,66],[2,69],[3,66],[4,73],[5,72],[6,69],[7,66],[8,64],[9,64],[10,68],[11,64],[12,71],[13,69],[14,68],[15,64]],g=[[0,66],[1,66],[2,69],[3,66],[4,74],[5,73],[6,69],[7,66],[8,65],[9,65],[10,69],[11,65],[12,73],[13,71],[14,69],[15,65]];const u=G(B.c,1,B.mu);u.connect(G(B.c,.35,B.nat));for(let m=0;m<8;m++)for(const[s,n]of(m%2?g:f))B.I.koebel(B.c,u,B.T(m*16+s),n,m>3?.95:.8,.22);
- B.b([[0,30,3],[4,30,3],[8,28,3],[12,28,3],[16,30,3],[20,30,3],[24,29,3],[28,29,3]],{her:4,stap:2,v:1.2,o:{k:9,lp:1100}});B.m('koor',[[0,[54,61,66],15],[16,[53,61,65],15]],{maat:4,her:2,stap:2,v:.4,nat:.7});B.pomp('X.....x.X..x....X.....x.X..x..x.',.4)}},
-{id:'tong',n:'Tongklikker',s:'Kaal, klikkend, Virginia',bpm:96,m(B){
- B.d('kick','x..x..x...x.....',{v:1.1,o:{f:50,d:.24}});B.d('snare','....x.......x...',{v:.65,o:{f:280,d:.09}});const pl=(p,f,pan)=>{const u=P(B.c,pan,B.dr);for(let m=0;m<8;m++)for(let i=0;i<16;i++)if(p[i]==='x')B.I.plop(B.c,u,B.T(m*16+i),.75,f)};pl('x..x..x.x...x.x.',900,-.3);pl('..x......x...x..',1450,.35);pl('.....x.....x....',620,0);B.d('shake','..x...x...x...x.',{v:1.3});B.d('clap','............x...',{n:1,v:.45,nat:.3});
- B.b([[0,36,2],[3,36,2],[6,39,3],[16,36,2],[19,36,2],[22,34,3],[27,31,3]],{her:4,stap:2,v:.95,o:{k:3,lp:900}});B.m('lead',[[10,[72,75,79],1.4],[13,[72,75,78],1.4],[26,[70,74,77],1.4],[29,[71,74,79],1.4]],{her:4,stap:2,v:.8,nat:.35});B.m('fluitje',[],{})}},
-{id:'gabber',n:'Gabberaangifte',s:'170 per minuut, sterkte ermee',bpm:85,m(B){
- B.d('gabber','X.X.X.X.X.X.X.X.',{v:1});B.d('hat','.x.x.x.x.x.x.x.x',{v:.9});B.d('open','..x...x...x...x.'.replace(/x/g,'o'),{v:.4});B.d('clap','....x.......x...',{v:.7});B.d('snare','rrrrrrrr',{n:1,van:7,v:.35});
- const s=[[0,[57,64,69],1],[3,[57,64,69],1],[6,[60,67,72],1.4],[8,[57,64,69],1],[11,[55,62,67],1],[13,[56,63,68],2.4]];B.m('lead',s,{her:8,stap:1,v:1,nat:.35,o:{lp:5200}});B.m('koor',[[0,[45,57,60],15],[16,[41,53,60],15]],{maat:4,her:2,stap:2,v:.5,nat:.6});B.pomp('x.x.x.x.x.x.x.x.',.35)}},
-{id:'bubbel',n:'Rijkswaterbubbling',s:'Bubbling, billen verplicht',bpm:99,m(B){
- B.d('kick','x...x...x...x...',{v:1.05,o:{d:.26}});B.d('snare','...x..x....x..x.',{v:.75,o:{f:260,d:.1}});B.d('rim','x..x..x.x..x..x.',{v:.4,pan:.3});B.d('hat','..x...x...x...x.',{v:.9});B.d('plop','.......x.....x..',{v:.6,pan:-.3});B.d('hee','..............x.',{n:4,v:.6,nat:.4});
- B.b([[0,33,3],[3,33,3],[6,33,2],[8,33,3],[11,36,3],[14,35,2],[16,29,3],[19,29,3],[22,29,2],[24,31,3],[27,31,3],[30,32,2]],{her:4,stap:2,v:.9,o:{k:3,lp:800}});
- B.m('stab',[[0,[69],2],[3,[72],2],[6,[76],1.5],[7,[74],1.5],[9,[72],2],[11,[69],2],[14,[71],2],[16,[69],2],[19,[72],2],[22,[77],1.5],[23,[76],1.5],[25,[74],2],[27,[71],2],[30,[68],2]],{her:4,stap:2,v:1.5,nat:.4,o:{type:'square',lp:3200}});B.m('lead',[[2,[57,60,64],1],[6,[57,60,64],1],[10,[57,60,64],1],[14,[57,60,64],1],[18,[53,57,60],1],[22,[53,57,60],1],[26,[55,59,62],1],[30,[56,59,62],1]],{her:4,stap:2,v:.8});B.I.sirene(B.c,B.mu,B.T(112),B.st*14,.9)}},
-{id:'varken',n:'Het Varkensconcert',s:'Alle instrumenten zijn varkens',bpm:90,swing:.14,m(B){
- B.d('kick','x.....x..xx.....',{v:1.05});B.d('knor','....X.......X...',{v:1,nat:.12});B.d('snare','....x.......x...',{v:.45});B.d('knor','..o....o.o....o.',{v:.55,pan:.4,o:{f:150,d:.09}});B.d('hat','x.x.x.x.x.x.x.xo',{v:.7});
- const u=G(B.c,.75,B.mu);u.connect(G(B.c,.3,B.nat));[[0,72,3],[3,75,2],[6,79,3],[10,77,2],[12,75,3],[16,74,3],[19,71,2],[22,67,5],[28,71,3]].forEach(([s,m,d])=>[0,2,4,6].forEach(h=>B.I.gil(B.c,u,B.T(h*16+s),m,d*B.st,.75)));
- B.b([[0,36,4],[6,36,2],[9,39,3],[16,31,4],[22,31,2],[26,35,4]],{her:4,stap:2,v:1,o:{k:3,lp:700}});B.m('strijk',[[0,[60,63,67],15],[16,[59,62,67],15]],{her:4,stap:2,v:.75,nat:.4});B.m('stab',[[2,[60,63,67],1],[6,[60,63,67],1],[10,[60,63,67],1],[14,[60,63,67],1],[18,[59,62,67],1],[22,[59,62,67],1],[26,[59,62,65],1],[30,[59,62,65],1]],{maat:4,her:2,stap:2,v:.8})}},
-{id:'polonaise',n:'Polonaise van Justitie',s:'Accordeon, tuba en 808',bpm:102,m(B){
- B.d('kick','x.......x.......',{v:1.05});B.d('clap','....x.......x...',{v:.8,nat:.15});B.d('hat','x.x.x.x.x.xxx.x.',{v:.7});B.d('hat','..............rr',{n:2,v:.6,pan:.3});B.d('hee','............x...',{n:4,van:3,v:.7,nat:.4});
- const k=[[41,[60,65,69]],[36,[60,64,70]],[41,[60,65,69]],[34,[62,65,70]]];[0,1,2,1,0,3,1,0].forEach((i,m)=>{const[b,a]=k[i];[0,8].forEach((s,j)=>B.I.tuba(B.c,B.ba,B.T(m*16+s),b+(j?-5:0)+(b===36&&j?12-5:0),2.6*B.st,.95));B.m('trek',[[4,a,1.6],[12,a,1.6]],{maat:m,v:.9,nat:.12,pan:-.2})});
- B.m('trek',[[0,[77],3],[4,[81],2],[6,[84],2],[8,[82],3],[12,[79],3],[16,[76],3],[20,[79],2],[22,[82],2],[24,[81],6],[32,[77],3],[36,[81],2],[38,[84],2],[40,[86],3],[44,[82],3],[48,[84],2],[50,[82],2],[52,[79],2],[54,[76],2],[56,[77],6],[64,[89],3],[68,[88],2],[70,[86],2],[72,[84],3],[76,[81],3],[80,[82],3],[84,[86],2],[86,[89],2],[88,[86],6],[96,[84],3],[100,[82],2],[102,[79],2],[104,[76],3],[108,[79],3],[112,[77],3],[116,[72],2],[118,[74],1.5],[120,[77],6]],{v:1.35,nat:.25,pan:.15});
- B.b([[96,29,6],[104,24,6],[112,29,6]],{v:.7,o:{k:3,lp:500}})}},
+{id:'truepros',n:'True Pros',s:'C da 76er',bpm:95,maten:40},
+{id:'beginning',n:'In The Beginning Pt. 2',s:'C da 76er',bpm:93,maten:40},
+{id:'konami',n:'Konami Code',s:'C da 76er',bpm:95,maten:24},
+{id:'underground',n:'Underground Address',s:'C da 76er',bpm:92,maten:32},
+{id:'basement',n:'Basement Music',s:'C da 76er',bpm:94,maten:32},
+{id:'rawashell',n:'Raw As Hell',s:'C da 76er',bpm:85,maten:32},
+{id:'hustle',n:"Hustle Won't Stop",s:'C da 76er',bpm:92,maten:32},
+{id:'creative',n:'Creative On The Mic',s:'C da 76er',bpm:88,maten:40},
+{id:'retro',n:'Retro',s:'C da 76er',bpm:96,maten:40},
+{id:'riotgear',n:'Riot Gear',s:'C da 76er',bpm:98,maten:24},
+{id:'incredible',n:'Incredible Things',s:'C da 76er',bpm:93,maten:24},
+{id:'fullclip',n:'Full Clip',s:'C da 76er',bpm:95,maten:16},
+{id:'ohwell',n:'Oh Well',s:'C da 76er',bpm:92,maten:16},
+{id:'dessert',n:'Dessert Brainstorm',s:'Abudtone',bpm:100,maten:32},
+{id:'blackboom',n:'Black Boom',s:'Abudtone',bpm:95,maten:16},
 ];
-I.fluitje=()=>{};
-
-// rendert 8 maten tot een naadloze lus
-const lusCache={};
-async function maakLus(b){return lusCache[b.id]??=(async()=>{const len=8*4*60/b.bpm,n=Math.round(len*SR),staart=SR*2,c=new OfflineAudioContext(2,n+staart,SR),uit=G(c,1,c.destination);b.m(band(c,b,uit));const r=await c.startRendering(),lus=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:SR});let som=0;const K=[0,1].map(k=>{const s=r.getChannelData(k),d=lus.getChannelData(k);for(let i=0;i<n;i++)d[i]=s[i]+(i<staart?s[n+i]:0);for(let i=0;i<n;i+=7)som+=d[i]*d[i];return d});const g=.17/Math.sqrt(som/(2*n/7));for(const d of K)for(let i=0;i<n;i++){const x=d[i]*g;d[i]=Math.abs(x)<.6?x:Math.sign(x)*(.6+.36*Math.tanh((Math.abs(x)-.6)/.36))}return lus})()}
 
 // tempo en eerste tel schatten van een eigen mp3
 async function meetTempo(buf){const sec=Math.min(75,buf.duration),van=Math.min(20,Math.max(0,buf.duration-sec)/2),sr=11025,c=new OfflineAudioContext(1,Math.floor(sec*sr),sr),s=c.createBufferSource();s.buffer=buf;const l=F(c,'lowpass',150,.7,c.destination);s.connect(l);s.start(0,van,sec);
@@ -131,12 +80,12 @@ async function meetTempo(buf){const sec=Math.min(75,buf.duration),van=Math.min(2
 // Bekende instrumentals. Ze spelen via de officiële YouTube-speler. Eerste id die het doet wint.
 // bpm:null = tempo nog niet bekend, dan tik je acht keer mee.
 const BEKEND=[
-{id:'still',n:'Still D.R.E.',a:'Dr. Dre',bpm:93.4,yt:['3MufzuaKfZg','oSBfErY3qME','FKV6jFq9NoA']},
-{id:'next',n:'The Next Episode',a:'Dr. Dre & Snoop Dogg',bpm:95.3,yt:['kSeRv9Afg_E','DsfP7mIue_g','RFH5lMtr6YQ']},
+{id:'still',n:'Still D.R.E.',a:'Dr. Dre',bpm:93.4,yt:['3MufzuaKfZg','FKV6jFq9NoA']},
+{id:'next',n:'The Next Episode',a:'Dr. Dre & Snoop Dogg',bpm:95.3,yt:['kSeRv9Afg_E','RFH5lMtr6YQ']},
 {id:'shook',n:'Shook Ones, Pt. II',a:'Mobb Deep',bpm:94,yt:['_0d_FF2009k','0ILYbKmQviQ','v9MILl7AMLo']},
-{id:'cream',n:'C.R.E.A.M.',a:'Wu-Tang Clan',bpm:90.5,yt:['SyAy4tSLB4E','VY_99HUiVgA','e2oiFz0duUc']},
+{id:'cream',n:'C.R.E.A.M.',a:'Wu-Tang Clan',bpm:90.5,yt:['SyAy4tSLB4E','e2oiFz0duUc']},
 {id:'juicy',n:'Juicy',a:'The Notorious B.I.G.',bpm:96,yt:['p_4QVidbKkg','BY6dudIV79A','noKdTQA6cB0']},
-{id:'club',n:'In Da Club',a:'50 Cent',bpm:90,yt:['csL6rMBRebE','bCrSrNO58tI','b5uLsEYq_SM']},
+{id:'club',n:'In Da Club',a:'50 Cent',bpm:90,yt:['csL6rMBRebE','bCrSrNO58tI']},
 {id:'drop',n:"Drop It Like It's Hot",a:'Snoop Dogg & Pharrell',bpm:92,yt:['94ebDYiySwc','efFTja0sMJo','BPauudlGi90']},
 {id:'ny',n:'N.Y. State of Mind',a:'Nas',bpm:84,yt:['9OelDoDB9Sw','5MXi1-zYIkc','mUWglPqGZl4']},
 {id:'lose',n:'Lose Yourself',a:'Eminem',bpm:85.7,yt:['BETUM7WsWjE','W2IxYPzI4Kw','cC7mx2xTcMQ']},
@@ -144,7 +93,7 @@ const BEKEND=[
 {id:'paradise',n:"Gangsta's Paradise",a:'Coolio',bpm:80,yt:['MCOjdoLGBhY','TwYemLrIoxk','5YWRREgi8dA']},
 {id:'grind',n:"Grindin'",a:'Clipse',bpm:92,yt:['ieLt1DgD-Qc','5spK2IeFSOE','7EMZ89rT_sw']},
 {id:'humble',n:'HUMBLE.',a:'Kendrick Lamar',bpm:75,yt:['uuX_pZ--chg','vKPsiCBsoXI','OukH5g-8jAI']},
-{id:'likeus',n:'Not Like Us',a:'Kendrick Lamar',bpm:101,yt:['hFN7w9Fcpn0','FmJZD4LeHrQ','zI9VfqCkapU']},
+{id:'likeus',n:'Not Like Us',a:'Kendrick Lamar',bpm:101,yt:['hFN7w9Fcpn0','FmJZD4LeHrQ']},
 {id:'mask',n:'Mask Off',a:'Future',bpm:75,yt:['D7BZLOn7E-w','pk1YRxLu8n4','glD3ga-8nr4']},
 {id:'getlow',n:'Get Low',a:'Lil Jon & The East Side Boyz',bpm:101,yt:['hGWGd3eKdTA','ab4ZARVQwcc']},
 {id:'watskeburt',n:'Watskeburt?!',a:'De Jeugd van Tegenwoordig',bpm:null,yt:['xuZSI3-WV7I','lKvccDuOqvY']},
