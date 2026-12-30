@@ -16,19 +16,22 @@ class Molen{constructor(){const g=[],l=[],eigen=[];
  vulAan(w){const r=zoekRijm(w);return r.length?[w,...schud(r).slice(0,5)]:[w]}
  groep(min=2){if(!this.g.length)return null;for(let k=0;k<this.g.length*2;k++){if(!this.stapel.length)this.stapel=schud(this.g);const x=this.stapel.pop();if(x.length>=min)return schud(x)}return schud(kies(this.g))}
  los(){if(this.l.length){if(!this.losstapel.length)this.losstapel=schud(this.l);return this.losstapel.pop()}return this.groep(1)[0]}
- blok(){const s=S.schema;if(s==='los'||!this.g.length)return[0,1,2,3].map(()=>this.l.length&&Math.random()<.5?this.los():this.g.length?this.groep(1)[0]:this.los());
-  if(s==='kwart'){const g=this.groep(4);return[0,1,2,3].map(i=>g[i%g.length])}const a=this.groep(),b=this.groep();
-  let r=s==='om'?[a[0],b[0],a[1],b[1]]:s==='zelf'?[a[0],null,b[0],null]:[a[0],a[1],b[0],b[1]];
-  if(this.l.length&&Math.random()<.3)r[2]=this.los(),r[3]=s==='zelf'?null:this.los();return r}}
+ // vier regels volgens het rijmschema; elke rijmklank krijgt een eigen kleur (g)
+ blok(){const p=(SCHEMAS[S.schema]||SCHEMAS.paar).p,tal={},bron={},nr={},letters=[...new Set(p)];for(const c of p)tal[c]=(tal[c]||0)+1;
+  const eentje=()=>this.l.length&&(!this.g.length||Math.random()<.5)?this.los():this.g.length?this.groep(1)[0]:this.los(),vals=S.schema==='paar'&&this.l.length&&Math.random()<.3;
+  letters.forEach((c,i)=>{bron[c]=!this.g.length||tal[c]<2||(vals&&i)?null:this.groep(tal[c])});const k0=this.kl=(this.kl||0)%4;this.kl+=Math.min(letters.length,3);
+  return[...p].map(c=>{const i=nr[c]=(nr[c]??-1)+1,b=bron[c];return{w:S.vul==='half'&&b&&i%2?null:b?b[i%b.length]:eentje(),g:(k0+letters.indexOf(c))%4}})}}
+const SCHEMAS={paar:{n:'Paren',p:'AABB',o:'Regel 1 rijmt op 2, regel 3 op 4.'},kwart:{n:'Vier op rij',p:'AAAA',o:'Vier regels lang dezelfde klank.'},om:{n:'Om en om',p:'ABAB',o:'Regel 1 rijmt op 3, regel 2 op 4.'},omarm:{n:'Omarmd',p:'ABBA',o:'Regel 1 komt pas in regel 4 weer terug.'},glij:{n:'Uitglijder',p:'AABA',o:'De derde regel rijmt nergens op. Dat is de bedoeling.'},los:{n:'Chaos',p:'ABCD',o:'Niks rijmt op elkaar. Succes ermee.'}};
+const RIJMKLEUR=['#c4500a','#01689b','#2f7d0b','#a90061'];
 
 const rapBek=(t,sd=0)=>{const k=Math.floor(t*4)+sd*31,f=t*4-Math.floor(t*4),h=Math.abs(golf(k*127.1)*43758.5)%1;return h>.22?(.3+.7*h)*Math.sin(f*Math.PI):0};
 
-const Toneel={aan:false,async open(sleutel){this.aan=true;document.body.classList.add('speelt');const e=this.el=$('#toneel');e.hidden=false;
+const Toneel={aan:false,async open(sleutel,plek){this.aan=true;document.body.classList.add('speelt');const e=this.el=$('#toneel');e.hidden=false;
   e.innerHTML=`<canvas></canvas><header class="speelbalk"><div class="lint">${SNUIT}</div><b class="kop"></b><span class="onder"></span><i></i><span class="tempo"></span>
    <div class="volume"><button data-a="geluid" aria-label="Geluid aan of uit">${LUID}</button><input type="range" min="0" max="1" step=".05" value="${S.volume}" data-volume aria-label="Volume"></div>
    <button data-a="eerder" title="Tel iets naar voren">‹ tel</button><button data-a="later" title="Tel iets naar achteren">tel ›</button><button data-a="beat">Andere beat</button><button data-a="pauze">Pauze</button><button data-a="stop">Stoppen</button></header>
    <main class="vel"></main><div class="heffing" hidden></div><div class="namen"></div><p class="hint"></p>`;
-  this.pod=new Podium($('canvas',e));this.pod.gek=S.gek;this.pod.acteurs=[];this.vel=$('.vel',e);
+  this.pod=new Podium($('canvas',e),plek);this.pod.gek=S.gek;this.pod.acteurs=[];this.vel=$('.vel',e);
   e.onclick=v=>{const b=v.target.closest('[data-a]');if(!b)return;this.knop(b.dataset.a)};
   $('canvas',e).onpointerdown=v=>{const a=this.pod.raak(v.clientX,v.clientY);if(a){sfx('knor',{f:95*POPPEN[a.pop].stem});a.porre=1}};
   Muziek.opHerstart=()=>this.spring();this.vorig=performance.now();cancelAnimationFrame(this.raf);const lus=nu=>{if(!this.aan)return;this.raf=requestAnimationFrame(lus);this.beeld(nu)};this.raf=requestAnimationFrame(lus);
@@ -38,7 +41,7 @@ const Toneel={aan:false,async open(sleutel){this.aan=true;document.body.classLis
  hint(h=''){$('.hint',this.el).innerHTML=h},
  namen(l=[]){$('.namen',this.el).innerHTML=l.map((p,i)=>`<div style="--k:${POPPEN[p.p].kleur}" class="${i?'r':'l'}">${esc(p.n)}</div>`).join('')},
  async beat(sleutel){this.klaarVoor=false;const oud=this.prog;this.prog=null;this.paneel('<h1>Beat wordt opgehaald</h1><p>Een moment geduld. Er zijn nog 3 varkens voor u.</p>','klein');const r=await Muziek.start(sleutel);if(r.mis){stopSpel();return false}if(r.weg||!this.aan)return false;
-  if(r.ijk){const q=await this.ijk();if(q==='anders')return this.beat('eigen:'+kies(BEATS).id);if(!q)return false}const n=Muziek.nu;if(!n||!this.aan)return false;$('.tempo',this.el).textContent=`${n.n}, ${Math.round(n.bpm)} bpm`;$('[data-a=eerder]',this.el).hidden=$('[data-a=later]',this.el).hidden=n.soort==='eigen';this.prog=oud;this.base=null;return true},
+  if(r.ijk){const q=await this.ijk();if(q==='anders')return this.beat(volgendeBeat(true));if(!q)return false}const n=Muziek.nu;if(!n||!this.aan)return false;$('.tempo',this.el).textContent=`${n.n}, ${Math.round(n.bpm)} bpm`;$('[data-a=eerder]',this.el).hidden=$('[data-a=later]',this.el).hidden=n.soort==='eigen';this.prog=oud;this.base=null;return true},
  ijk(){const n=Muziek.nu,nodig=n.bpm?4:8,tik=[];return new Promise(ok=>{this.kop('Beat ijken',n.n);this.pod.acteurs=[{pop:'papa',x:.14,h:.8,ketting:1,hoed:'pet'},{pop:'peppa',x:.87,h:.68,bril:1,ketting:1}];
    const teken=()=>this.paneel(`<h1>Tik mee op de beat</h1><p>Wacht tot de beat erin komt. Druk op ${toets('spatie')} precies op tel 1, en tik daarna gewoon door. Dit hoeft maar één keer per nummer.</p><div class="tikken">${Array.from({length:nodig},(_,i)=>`<i class="${i<tik.length?'aan':''}">${i%4+1}</i>`).join('')}</div><div class="rij"><button class="knop" data-a="tik">Tik</button><button class="wit" data-a="opnieuw">Opnieuw</button></div>`,'klein');teken();
    this.prog={ijk:true,tik(){},actie:a=>{if(a==='opnieuw'){tik.length=0;teken()}if(a==='tik'){const t=Muziek.ijkTijd();if(tik.length&&t-tik.at(-1)>2.2)tik.length=0;tik.push(t);sfx('tel',{hoog:tik.length%4===1});if(tik.length>=nodig){Muziek.zetIjk(tik);this.prog=null;ok(true)}else teken()}},toets:k=>k===' '&&(this.prog.actie('tik'),true),weg:()=>ok(false),anders:()=>ok('anders')}})},
@@ -48,7 +51,7 @@ const Toneel={aan:false,async open(sleutel){this.aan=true;document.body.classLis
   this.pod.teken(b,dt,loopt);if(loopt&&this.prog&&!this.prog.ijk){if(Muziek.nu.soort==='yt'&&this.vb!=null&&Math.abs(b-this.vb)>3&&this.base!=null)this.spring();if(this.base==null){this.base=Math.ceil((b+.6)/4)*4-(this.door||0);this.door=0}this.lb=b-this.base;this.prog.tik(this.lb,dt)}this.vb=b},
  async knop(a){if(a==='stop')return stopSpel();if(a==='geluid'){if(S.volume>0){this.luid=S.volume;zetVolume(0)}else zetVolume(this.luid||.8);return}if(a==='pauze'){const p=Muziek.pauze();$('[data-a=pauze]',this.el).textContent=p?'Verder':'Pauze';this.el.classList.toggle('stil',!!p);return}
   if(a==='eerder'||a==='later'){const d=Muziek.nu?.soort==='mp3'?.5:.25;Muziek.schuif(a==='eerder'?d:-d);return}
-  if(a==='beat'){const n=Muziek.nu,o=BEATS.filter(x=>'eigen:'+x.id!==n?.sleutel),p=this.prog;if(!p||p.ijk){p?.anders?.();return}sfx('kras');const t=this.base==null?null:Muziek.beat()-this.base;const r=await Muziek.start('eigen:'+kies(o).id);if(r.mis)return stopSpel();const m=Muziek.nu;if(!m)return;$('.tempo',this.el).textContent=`${m.n}, ${m.bpm} bpm`;if(t!=null)this.base=-Math.floor(t/4)*4;return}
+  if(a==='beat'){const p=this.prog;if(!p||p.ijk){p?.anders?.();return}sfx('kras');const t=this.base==null?null:Muziek.beat()-this.base;const r=await Muziek.start(volgendeBeat(true));if(r.mis)return stopSpel();const m=Muziek.nu;if(!m)return;$('.tempo',this.el).textContent=`${m.n}, ${Math.round(m.bpm)} bpm`;$('[data-a=eerder]',this.el).hidden=$('[data-a=later]',this.el).hidden=m.soort==='eigen';if(t!=null)this.base=-Math.floor(t/4)*4;return}
   this.prog?.actie?.(a)},
  toets(k){if(k==='Escape'){stopSpel();return true}if(k==='p'){this.knop('pauze');return true}if(k==='b'&&!this.prog?.geenBeat){this.knop('beat');return true}if(k===','||k==='.'){this.knop(k===','?'eerder':'later');return true}
   if(this.prog?.toets?.(k))return true;if((k===' '||k==='Enter')&&!this.prog?.ijk){const b=$('.vel [data-hoofd]',this.el);if(b){b.click();return true}}return false},
@@ -70,7 +73,7 @@ function couplet(beurten,{kop,namen}={}){let i=-1,einde=0,begin=0,laatste=-99,re
   $$('.namen div',Toneel.el).forEach((d,k)=>d.classList.toggle('actief',(namen||[])[k]===it.wie))};
  // regel n vanaf beurt j; loopt door in de volgende beurt
  const op=(j,n)=>{while(beurten[j]?.t==='vers'&&n>=beurten[j].w.length){n-=beurten[j].w.length;j++}const x=beurten[j];return x?.t==='vers'?{it:x,n}:null};
- const html=(r,verh)=>{if(!r)return'';const{it,n}=r,w=it.w[n];return `<i class="blokje${n===0&&meer?' naam':''}" style="--k:${POPPEN[it.wie.p].kleur}">${n===0&&meer?vulTekst(it.wie.n,verh):''}</i><i class="blokje"></i><i class="blokje"></i><span class="blokje woord${w?'':' zelf'}">${vulTekst(w||'rijm zelf',verh)}</span>`};
+ const html=(r,verh)=>{if(!r)return'';const{it,n}=r,{w,g}=it.w[n];return `<i class="blokje${n===0&&meer?' naam':''}" style="--k:${POPPEN[it.wie.p].kleur}">${n===0&&meer?vulTekst(it.wie.n,verh):''}</i><i class="blokje"></i><i class="blokje"></i><span class="blokje woord${w?'':' zelf'}" style="--r:${RIJMKLEUR[g]}">${vulTekst(w||'rijm zelf',verh)}</span>`};
  const bouw=n=>{const it=P.it;if(!bak){Toneel.paneel('<div class="fkop"><b></b><span></span><span class="rn"></span></div><div class="rijen"></div>','form');bak=$('.rijen',Toneel.vel);bal=document.createElement('img');bal.className='bal';bal.src='img/george-boven.webp';bal.alt='';Toneel.vel.append(bal);vorig='';bak.innerHTML='<div class="regel"><i class="blokje"></i></div>'.repeat(4)}
   const p=$('.regel:not(.weg) .blokje',bak),verh=p.clientWidth/p.clientHeight*.9;
   $('.fkop b',Toneel.vel).textContent=`Formulier R-${it.nr||1}M`;$('.fkop span',Toneel.vel).textContent=`Naam: ${it.wie.n}`;$('.rn',Toneel.vel).textContent=`Regel ${n+1} van ${it.w.length}`;
@@ -94,9 +97,9 @@ function maakBeurt(molen,wie,o={}){const w=o.w||[];if(!o.w)while(w.length<S.rege
 
 // ---- battle ----
 async function battle(a,b,{kop='1 tegen 1',extra=0}={}){const molen=new Molen(),lijst=[],n=S.rondes+extra;let nr=0;
- for(let r=0;r<n;r++){const w=[];if(S.zelfde)while(w.length<S.regels)w.push(...molen.blok());for(const p of r%2?[b,a]:[a,b]){nr++;if(nr===1)lijst.push({t:'aftel',len:8,wie:p,onder:`Ronde 1 van ${n}`,boven:`Ronde 1: ${a.n} tegen ${b.n}`,zeg:`Geachte aanwezigen. ${a.n}, tegen ${b.n}. ${p.n} begint.`});lijst.push(maakBeurt(molen,p,{w:S.zelfde?w:null,x:{nr,onder:`Ronde ${r+1} van ${n}`}}))}}
+ for(let r=0;r<n;r++){const w=[];if(S.zelfde)while(w.length<S.regels)w.push(...molen.blok());for(const p of[a,b]){nr++;if(nr===1)lijst.push({t:'aftel',len:8,wie:p,onder:`Ronde 1 van ${n}`,boven:`Ronde 1: ${a.n} tegen ${b.n}`,zeg:`Geachte aanwezigen. ${a.n}, tegen ${b.n}. ${p.n} begint.`});lijst.push(maakBeurt(molen,p,{w:S.zelfde?w:null,x:{nr,onder:`Ronde ${r+1} van ${n}`}}))}}
  lijst.duo=[a,b];if(!await Toneel.speel(couplet(lijst,{kop,namen:[a,b]})))return null;
- for(;;){const u=await jury(a,b);if(u==null)return null;if(u!=='gelijk')return u;const ex=[];nr=0;for(const p of schud([a,b])){if(!nr)ex.push({t:'aftel',len:4,wie:p,onder:'Verlenging',boven:'Verlenging'});ex.push(maakBeurt(molen,p,{x:{nr:++nr+90,onder:'Verlenging'}}))}ex.duo=[a,b];if(!await Toneel.speel(couplet(ex,{kop,namen:[a,b]})))return null}}
+ for(;;){const u=await jury(a,b);if(u==null)return null;if(u!=='gelijk')return u;const ex=[];nr=0;for(const p of[a,b]){if(!nr)ex.push({t:'aftel',len:4,wie:p,onder:'Verlenging',boven:'Verlenging'});ex.push(maakBeurt(molen,p,{x:{nr:++nr+90,onder:'Verlenging'}}))}ex.duo=[a,b];if(!await Toneel.speel(couplet(ex,{kop,namen:[a,b]})))return null}}
 
 async function jury(a,b){Muziek.dof(false);Muziek.zacht(true,.5);Toneel.heffing('');Toneel.kop('Uitspraak',`${a.n} tegen ${b.n}`);const ac=Toneel.pod.acteurs;ac.forEach(x=>{x.bek=0;x.actief=false;x.dans=.6;x.h=HOOG[x.pop]*.86});
  let soort=S.jury;if(soort==='applaus'&&!await Mic.aan()){soort='kies';melding('De microfoon staat uit. Kies de winnaar zelf.')}let u;
@@ -118,7 +121,7 @@ function uitslag({win,verl,kop='Definitieve aanslag',tekst,knoppen,groot}){notee
 
 // ---- spelvormen ----
 const Vormen={
-async battle(){let[a,b,...rij]=S.spelers;for(;;){const u=await battle(a,b);if(u==null)return;const w=u?b:a,v=u?a:b;rij=[...rij,v];const nx=rij[0]===v?null:rij[0];const k=await uitslag({win:w,verl:v,knoppen:[...(nx?[['door',`${esc(w.n)} tegen ${esc(nx.n)}`]]:[]),['weer','Herkansing'],['stop','Stoppen']]});if(!k||k==='stop')return stopSpel();if(k==='door'){rij.shift();a=w;b=nx}else rij.pop();if(!await nieuweBeat())return}},
+async battle(){let[a,b,...rij]=S.spelers;for(;;){const u=await battle(a,b);if(u==null)return;const w=u?b:a,v=u?a:b;rij=[...rij,v];const nx=rij[0]===v?null:rij[0];const k=await uitslag({win:w,verl:v,knoppen:[...(nx?[['door',`${esc(w.n)} tegen ${esc(nx.n)}`]]:[]),['weer','Herkansing'],['stop','Stoppen']]});if(!k||k==='stop')return stopSpel();if(k==='door'){rij.shift();if(u){a=nx;b=w}else{a=w;b=nx}}else rij.pop();if(!await nieuweBeat())return}},
 async toernooi(){const n=S.spelers.length,m=2**Math.ceil(Math.log2(n)),z=schud(S.spelers),R=[[]];for(let i=0;i<m/2;i++)R[0].push([z[i],z[m-1-i]??null,null]);R[0]=m>4?R[0].map((_,i)=>R[0][i%2?m/2-1-(i>>1):i>>1]):R[0];
  for(let k=m/2;k>1;k/=2)R.push(Array.from({length:k/2},()=>[undefined,undefined,null]));const schuif=(r,i,w)=>{R[r][i][2]=w;if(R[r+1])R[r+1][i>>1][i%2]=w};R[0].forEach((x,i)=>x[1]===null&&schuif(0,i,x[0]));
  const naam=r=>['Finale','Halve finale','Kwartfinale','Achtste finale'][R.length-1-r]||`Ronde ${r+1}`;
@@ -130,7 +133,7 @@ async keten(){for(;;){const r=await Toneel.speel(keten());if(!r)return;const k=a
 async plaatjes(){for(;;){const sc=[];for(const p of S.spelers){const n=await Toneel.speel(plaatjes(p));Muziek.tempo(1);if(n==null)return;sc.push([p,n]);const laatste=p===S.spelers.at(-1);if(!laatste){const k=await Toneel.speel({begin(){Toneel.paneel(`<h1>${esc(p.n)} haalde niveau ${n}</h1><p>${n<2?'De inspecteur is teleurgesteld maar niet verbaasd.':n<5?'Voldoende voor een voorlopige teruggave.':'Dit is verdacht goed. Er volgt een onderzoek.'}</p><div class="rij"><button class="knop" data-hoofd data-a="ga">Nu ${esc(S.spelers[S.spelers.indexOf(p)+1].n)}</button></div>`,'midden')},tik(){},actie(k){this.klaar(k)}});if(!k)return}}
  sc.sort((a,b)=>b[1]-a[1]);const k=await uitslag({win:sc[0][0],verl:sc.length>1?sc.at(-1)[0]:null,groot:true,tekst:sc.map(([p,n])=>`${p.n}: niveau ${n}`).join(', ')+'.',knoppen:[['weer','Nog een keer'],['stop','Stoppen']]});if(!k||k==='stop')return stopSpel();if(!await nieuweBeat())return}},
 };
-const nieuweBeat=async()=>{if(S.wissel){const nu=Muziek.nu?.sleutel,soort=S.beat.split(':')[0],ijk=opslag.lees('rijm-ijk',{}),goed=opslag.lees('rijm-yt-goed',{});let o=soort==='mp3'?Muziek.bestanden.map(x=>'mp3:'+x.id):soort==='yt'?[...BEKEND,...opslag.lees('rijm-links',[])].filter(x=>ijk[goed[x.id]]).map(x=>'yt:'+x.id):[];o=o.filter(x=>x!==nu);if(!o.length)o=BEATS.map(x=>'eigen:'+x.id).filter(x=>x!==nu);return Toneel.beat(kies(o))}Muziek.dof(false);return true};
+const nieuweBeat=async()=>{if(S.daarna==='zelfde'){Muziek.dof(false);return true}return Toneel.beat(volgendeBeat())};
 const schemaHtml=(R,naam,nr,ni)=>`<div class="schema">${R.map((l,r)=>`<div><h2>${naam(r)}</h2>${l.map((x,i)=>`<p class="${r===nr&&i===ni?'nu':''}">${[0,1].map(k=>`<span class="${x[2]&&x[k]?(x[2]===x[k]?'w':'v'):''}">${x[k]?esc(x[k].n):x[k]===null?'vrij':'…'}</span>`).join('')}</p>`).join('')}</div>`).join('')}</div>`;
 
 // afvalrace: om de beurt een rijmwoord

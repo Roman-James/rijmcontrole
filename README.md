@@ -17,7 +17,7 @@ Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 
 1. **Open het spel** in Chrome, op een laptop met een tv of beamer en een goede speaker.
 2. **Kies een spelvorm** en vul de namen in.
-3. **Kies een beat** en klik op "Ondertekenen en beginnen".
+3. **Kies een beat en een rijmschema** en klik op "Ondertekenen en beginnen".
 4. **Rap elke regel** in vier tellen. Elk blokje is één tel en op het vierde blokje valt het rijmwoord. Het publiek wijst de winnaar aan.
 
 Geen zin om iets in te stellen? Klik op de startpagina op "Begin nu".
@@ -29,23 +29,46 @@ Geen zin om iets in te stellen? Klik op de startpagina op "Begin nu".
 | 1 tegen 1 | Toernooi |
 | :---: | :---: |
 | <img src="screenshots/1-tegen-1.webp" alt="Twee varkens in een battle, met vier rijmwoorden op het scherm"> | <img src="screenshots/toernooi.webp" alt="Afvalschema met halve finale en finale"> |
-| Om de beurt rappen, het publiek kiest. Met meer spelers blijft de winnaar staan. | Afvalschema voor 3 tot 16 spelers. |
+| Om de beurt rappen in de boksring, het publiek kiest. Met meer spelers blijft de winnaar staan. | Afvalschema voor 3 tot 16 spelers, in een vol stadion. |
 | **Afvalrace** | **Plaatjes** |
 | <img src="screenshots/afvalrace.webp" alt="Rijmwoord met een aflopende tijdbalk"> | <img src="screenshots/plaatjes.webp" alt="Acht plaatjes die je op de beat opnoemt"> |
-| Elke beurt een nieuw rijmwoord. Te laat of al gezegd kost een leven. | Plaatjes op de beat opnoemen, elk niveau sneller. |
+| Elke beurt een nieuw rijmwoord op de snelweg. Te laat of al gezegd kost een leven. | Plaatjes op de beat opnoemen in de discostudio, elk niveau sneller. |
 
-En **Freestyle**: om de beurt rappen, zonder winnaar.
+En **Freestyle**: om de beurt rappen op een dak boven de stad, zonder winnaar.
+
+<img src="screenshots/freestyle.webp" width="800" alt="Twee varkens rappen op een dak met een skyline, feestlampjes en een varkensmaan">
+
+## Rijmschema
+
+Blader bij "Kies uw woorden" door de schema's. Het voorbeeld laat meteen zien welke regels op elkaar rijmen: dezelfde kleur is dezelfde klank.
+
+| Schema | Regels |
+| --- | --- |
+| Paren | AABB |
+| Vier op rij | AAAA |
+| Om en om | ABAB |
+| Omarmd | ABBA |
+| Uitglijder | AABA |
+| Chaos | ABCD |
+
+Zet "Invullen" op de helft, dan bedenk je de andere rijmwoorden zelf.
+
+<img src="screenshots/woorden.webp" width="800" alt="Voorbeeld van vier regels met gekleurde rijmwoorden en pijlen om een ander schema te kiezen">
 
 ## Beats
 
+Zoek op naam, maker of stijl: boom bap, trap, funk, donker of relaxed. Met een hartje bewaar je een beat als favoriet, en de dobbelsteen kiest er een voor je. Na elke partij komt er vanzelf een andere beat.
+
+<img src="screenshots/beats.webp" width="800" alt="Lijst met beats en een speler met hoes, voortgang en knoppen">
+
 | Soort | Aantal | Goed om te weten |
 | --- | --- | --- |
-| Klaar om te spelen | 15 | Echte beats van producers, meteen op de tel |
-| Je eigen mp3's | Zoveel je wilt | Sleep ze in het spel, het tempo en de tel worden vanzelf gemeten. Ze blijven op je computer |
-| Via YouTube | 19, plus eigen links | Met internet, en je tikt de eerste keer vier tellen mee |
+| Klaar om te spelen | 80 | Echte beats van 25 producers, meteen op de tel |
+| Je eigen mp3's | Zoveel je wilt | Klik op "+ Eigen" of sleep ze in het spel, het tempo en de tel worden vanzelf gemeten. Ze blijven op je computer |
+| Via YouTube | 19, plus eigen links | Ook onder "+ Eigen". Met internet, en je tikt de eerste keer vier tellen mee |
 
 > [!TIP]
-> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 15 beats in. Loopt een eigen mp3 toch naast de tel, schuif hem dan recht met de knoppen "tel" tijdens het spelen.
+> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 80 beats in. Loopt een eigen mp3 toch naast de tel, schuif hem dan recht met de knoppen "tel" tijdens het spelen.
 
 ## Eigen woorden
 
@@ -88,7 +111,8 @@ Er is niets te bouwen of te installeren.
 | --- | --- |
 | `js/woorden.js` | Woorden, boetes en teksten |
 | `js/beats.js` | De lijst met beats en bekende nummers |
-| `js/poppen.js` | De poppen en het decor |
+| `js/poppen.js` | De poppen |
+| `js/decor.js` | De achtergrond van elke spelvorm |
 | `js/muziek.js` | Afspelen, tempo en microfoon |
 | `js/toneel.js` | De spelvormen |
 | `js/spel.js` | De pagina's en instellingen |
@@ -103,4 +127,4 @@ Zestien korte minigames voor teams, met aan het eind een officiële uitslag over
 
 ---
 
-<sub>Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats zijn van C da 76er en Abudtone (CC BY-NC-SA 3.0), zie `beats/LICENTIE.md`. De pictogrammen zijn omgekleurd uit OpenMoji (CC BY-SA 4.0). De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.</sub>
+<sub>Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats zijn van 25 producers en vallen onder verschillende Creative Commons-licenties, zie `beats/LICENTIE.md`. De pictogrammen zijn omgekleurd uit OpenMoji (CC BY-SA 4.0). De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.</sub>

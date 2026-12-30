@@ -45,32 +45,26 @@ function hoed(g,soort,x,y,b,kant,sp){g.save();g.translate(x,y);g.rotate(kant*.03
  else if(soort==='kroon'){const h=b*.62;g.beginPath();g.moveTo(-b*.6,0);g.lineTo(-b*.66,-h);g.lineTo(-b*.3,-h*.5);g.lineTo(0,-h*1.2);g.lineTo(b*.3,-h*.5);g.lineTo(b*.66,-h);g.lineTo(b*.6,0);g.closePath();const gg=g.createLinearGradient(0,-h,0,0);gg.addColorStop(0,'#ffe98a');gg.addColorStop(1,'#d79400');g.fillStyle=gg;g.fill();g.lineWidth=4;g.strokeStyle='#8a5a00';g.stroke();for(const[a,c,k]of[[-.66,-1,'#e3202b'],[0,-1.2,'#1f78c8'],[.66,-1,'#0a9d58']]){g.fillStyle=k;g.beginPath();g.arc(a*b,c*h,b*.09,0,TAU);g.fill()}}
  g.restore()}
 
-// ---- decor: kartonnen theaterbos ----
-function maakDecor(w,h,px=.3){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),vl=h*.8;
- const l=g.createLinearGradient(0,0,0,vl);l.addColorStop(0,'#0a4be0');l.addColorStop(.6,'#0b3fc4');l.addColorStop(1,'#0c3aa0');g.fillStyle=l;g.fillRect(0,0,w,h);
- g.fillStyle='#0b6b1f';g.beginPath();g.moveTo(0,vl);for(let i=0;i<=40;i++){const x=i/40*w;g.lineTo(x,vl-h*.13-golf(i*.42+.6)*h*.035)}g.lineTo(w,vl);g.fill();
- const boom=(x,b,z,kant)=>{const top=-h*.05;g.save();g.translate(x,0);g.scale(kant,1);const st=['#0a5a22','#0d7a2a','#118a30'];for(let i=0;i<5;i++){const y=top+i*h*.17,hw=b*(.22+i*.135);const q=g.createLinearGradient(-hw,0,hw,0);q.addColorStop(0,'#083d1c');q.addColorStop(.5,st[i%3]);q.addColorStop(1,'#0fa038');g.fillStyle=q;g.beginPath();g.moveTo(0,y-h*.1);g.lineTo(hw,y+h*.27);g.lineTo(-hw,y+h*.27);g.closePath();g.fill();g.lineCap='round';for(let k=0;k<3;k++){g.strokeStyle=k%2?'#062f18':'#0a4a20';g.lineWidth=b*.075;g.beginPath();g.moveTo(hw*(.05+k*.12),y+h*(.02+k*.06));g.quadraticCurveTo(hw*(.4+k*.1),y+h*(.12+k*.05),hw*(.66+k*.12),y+h*(.17+k*.045));g.stroke();g.strokeStyle='#075022';g.beginPath();g.moveTo(-hw*(.05+k*.14),y+h*(.03+k*.06));g.quadraticCurveTo(-hw*(.4+k*.1),y+h*(.13+k*.05),-hw*(.62+k*.1),y+h*(.2+k*.03));g.stroke()}}g.fillStyle='#2b1512';g.fillRect(-b*.035,h*.05,b*.07,vl-h*.05);g.restore()};
- boom(w*.02,w*.27,0,1);boom(w*.98,w*.27,0,-1);boom(w*.17,w*.16,1,1);boom(w*.84,w*.16,1,-1);
- const v=g.createLinearGradient(0,vl,0,h);v.addColorStop(0,'#1fae3c');v.addColorStop(.25,'#33d957');v.addColorStop(1,'#0c9a35');g.fillStyle=v;g.fillRect(0,vl,w,h-vl);g.globalAlpha=.25;g.fillStyle='#d8ff7a';for(let i=0;i<26;i++){g.beginPath();g.ellipse((i*.137%1)*w,vl+((i*.39)%1)*(h-vl),w*.06,h*.006,0,0,TAU);g.fill()}g.globalAlpha=1;
- // gele en oranje panelen uit de voorstelling
- g.fillStyle='#e8f000';g.fillRect(w*px,h*.16,w*.4,vl-h*.13);g.fillStyle='#ffffff30';g.fillRect(w*px,h*.16,w*.4,h*.012);g.fillStyle='#e2621b';g.fillRect(w*.965,h*.42,w*.05,h*.42);g.fillStyle='#ffb400';g.fillRect(w*.972,h*.44,w*.05,h*.38);
- return c}
-
 class Podium{
- constructor(doek,px,vast){this.px=px;this.vast=vast;this.c=doek;this.g=doek.getContext('2d');this.acteurs=[];this.gek=1;this.flits=0;this.schrik=0;this.gluur=0;this.conf=[];this.maat();addEventListener('resize',()=>this.maat())}
- maat(){const r=this.c.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,1.5,1700/Math.max(1,r.width));this.w=this.c.width=Math.max(2,Math.round(r.width*k));this.h=this.c.height=Math.max(2,Math.round(r.height*k));this.decor=maakDecor(this.w,this.h,this.px);this.f=this.vast?1:klem(this.w/this.h/1.45,.46,1);this.buf=document.createElement('canvas');this.buf.width=this.w>>1;this.buf.height=this.h>>1}
+ constructor(doek,plek='dak',vast){this.plek=plek;this.vast=vast;this.c=doek;this.g=doek.getContext('2d');this.acteurs=[];this.gek=1;this.flits=0;this.schrik=0;this.gluur=0;this.conf=[];this.maat();const op=()=>this.c.isConnected?this.maat():removeEventListener('resize',op);addEventListener('resize',op);document.fonts?.load('800 80px "Fira Sans"').then(()=>this.maat()).catch(()=>{})}
+ maat(){const r=this.c.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,1.5,1700/Math.max(1,r.width))*(this.scherp??=1);this.w=this.c.width=Math.max(2,Math.round(r.width*k));this.h=this.c.height=Math.max(2,Math.round(r.height*k));this.lagen={};this.laag=this.lagen[this.plek]=DECOR[this.plek].maak(this.w,this.h);this.f=this.vast?1:klem(this.w/this.h/1.45,.46,1);this.buf=document.createElement('canvas');this.buf.width=this.w>>1;this.buf.height=this.h>>1}
+ // naar een andere plek, met een korte overvloeier
+ zet(plek){if(plek===this.plek)return;const o=this.oud=doek(this.w,this.h,g=>this.decor(g,this.tel||0,0));o.a=1;this.plek=plek;this.laag=this.lagen[plek]??=DECOR[plek].maak(this.w,this.h)}
+ decor(g,tel,pk,loopt){g.save();DECOR[this.plek].teken(g,this.laag,this.w,this.h,tel,pk,{gek:this.gek,loopt});g.restore();g.globalAlpha=1}
  confetti(n=160){for(let i=0;i<n;i++)this.conf.push({x:Math.random()*this.w,y:-Math.random()*this.h*.6,v:.15+Math.random()*.25,r:Math.random()*6,k:['#e3202b','#ffd21f','#154273','#fff','#f7a8c4','#33d957'][i%6],s:6+Math.random()*10})}
- teken(tel,dt,loopt){const{g,w,h}=this,pk=loopt?hap(tel):0,gek=this.gek;
+ teken(tel,dt,loopt){const{g,w,h}=this,gek=this.gek,pk=loopt?hap(tel):0,rust=loopt?tel:performance.now()/2400;this.tel=rust;
+  // hapert het beeld op een trage computer, dan tekenen we met minder beeldpunten
+  if(dt>0&&dt<.1){this.traag=mix(this.traag??.016,dt,.02);if(this.traag>.031&&this.scherp>.6&&!document.hidden){this.scherp*=.75;this.traag=.016;this.maat()}}
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;this.decor(g,rust,pk*(gek?1:.45),loopt);
+  if(this.oud){this.oud.a-=dt*2.6;if(this.oud.a<=0)this.oud=null;else{g.globalAlpha=this.oud.a;g.drawImage(this.oud,0,0);g.globalAlpha=1}}
   // tunnel: vorige beeld uitvergroot terugtekenen
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(this.decor,0,0);
   if(gek>1&&loopt){g.save();g.globalAlpha=.62;g.translate(w/2,h*.46);const z=1.05+pk*.04;g.rotate(golf(tel*.4)*.03);g.scale(z,z);g.drawImage(this.buf,-w/2,-h*.46,w,h);g.restore()}
-  // spots
-  if(loopt){g.save();g.globalCompositeOperation='lighter';const kl=['#ff2f6d','#ffd21f','#19c3ff','#9b5bff'];for(let i=0;i<(gek?4:2);i++){const x=w*(.14+.24*i),a=golf(tel*Math.PI/4+i*1.7)*.35,l=h*1.05,b=w*.075;g.save();g.translate(x,-h*.03);g.rotate(a);const q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,kl[(((i+Math.floor(tel/4))%4)+4)%4]+'99');q.addColorStop(1,'#0000');g.globalAlpha=.32+.4*pk;g.fillStyle=q;g.beginPath();g.moveTo(-8,0);g.lineTo(8,0);g.lineTo(b,l);g.lineTo(-b,l);g.fill();g.restore()}g.restore()}
   if(gek>1&&loopt){// klonenleger achterin
    for(let i=0;i<9;i++)tekenPop(g,{pop:POPLIJST[(i*3+1)%4],tel:tel+i*.12,dans:1,bek:hap(tel*2+i*.3),seed:i,spiegel:i%2},w*(i+.5)/9,h*.83,h*.2)}
   // gluurder achter de bomen
   if(this.gluur>0&&plaat.pluis.naturalWidth){this.gluur-=dt;const u=klem(Math.min(this.gluur,1.2)/1.2)*klem((4-this.gluur)*1.4),i=plaat.pluis,H=h*.62,W=H*i.naturalWidth/i.naturalHeight;g.save();g.translate(w-W*.62*u,h*.2);g.rotate(-.12*u);g.drawImage(i,0,0,W,H);g.restore()}
-  const lijst=[...this.acteurs].sort((a,b)=>(a.y??.9)-(b.y??.9));for(const a of lijst){a.cx=a.cx==null?a.x:mix(a.cx,a.x,1-Math.exp(-dt*5));a.ch=a.ch==null?a.h:mix(a.ch,a.h,1-Math.exp(-dt*5));a.cb=mix(a.cb||0,a.bek||0,1-Math.exp(-dt*28));const kop=(a.kop||1)+(gek>1&&a.actief?.22+pk*.16:0);tekenPop(g,{...a,bek:a.cb,tel:loopt?tel:performance.now()/1000,dans:(a.dans??.7)*(loopt?1:.3),kop,uit:a.uit=(a.actief&&this.laser>0&&gek?[]:null)},w*a.cx,h*(a.y??.95),h*a.ch*this.f)}
+  const lijst=[...this.acteurs].sort((a,b)=>(a.y??.9)-(b.y??.9));for(const a of lijst){if(a.actief){const x=w*(a.cx??a.x),y=h*(a.y??.95);aura(g,x,y,h*(a.ch??a.h)*this.f,POPPEN[a.pop].kleur,rust,pk*(gek?1:.45))}a.cx=a.cx==null?a.x:mix(a.cx,a.x,1-Math.exp(-dt*5));a.ch=a.ch==null?a.h:mix(a.ch,a.h,1-Math.exp(-dt*5));a.cb=mix(a.cb||0,a.bek||0,1-Math.exp(-dt*28));const kop=(a.kop||1)+(gek>1&&a.actief?.22+pk*.16:0);tekenPop(g,{...a,bek:a.cb,tel:loopt?tel:performance.now()/1000,dans:(a.dans??.7)*(loopt?1:.3),kop,uit:a.uit=(a.actief&&this.laser>0&&gek?[]:null)},w*a.cx,h*(a.y??.95),h*a.ch*this.f)}
+  if(DECOR[this.plek].voor)DECOR[this.plek].voor(g,this.laag,w,h,rust,pk);
   // lasers
   if(this.laser>0&&gek){this.laser-=dt;g.save();g.globalCompositeOperation='lighter';for(const a of lijst)for(const[x,y]of a.uit||[]){const r=POPPEN[a.pop].kant*(a.spiegel?-1:1),tx=x+r*w*1.2,ty=y+golf(tel*3)*h*.6;for(const[b,k]of[[22,'#ff1a1a55'],[8,'#ff5a3acc'],[3,'#fff']]){g.strokeStyle=k;g.lineWidth=b*h/900;g.beginPath();g.moveTo(x,y);g.lineTo(tx,ty);g.stroke()}}g.restore()}
   if(gek>1&&loopt){// beeld in repen verschuiven en bewaren voor de tunnel
