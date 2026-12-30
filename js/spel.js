@@ -1,8 +1,10 @@
 // Pagina's, instellingen en opstarten
 const SNUIT='<svg viewBox="0 0 48 40" fill="#fff" aria-hidden="true"><path d="M8 3 16 12 6 16ZM40 3 32 12 42 16Z"/><ellipse cx="24" cy="24" rx="20" ry="14"/><ellipse cx="17" cy="24" rx="4" ry="6" fill="#154273"/><ellipse cx="31" cy="24" rx="4" ry="6" fill="#154273"/></svg>';
 const rustig=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const STAND={vorm:'battle',spelers:[{n:'Speler 1',p:'peppa'},{n:'Speler 2',p:'papa'}],beat:'eigen:btw',wissel:true,pakketten:Object.keys(PAKKETTEN).filter(k=>PAKKETTEN[k].aan),eigen:'',alleenEigen:false,namen:false,bpl:2,regels:4,rondes:2,schema:'paar',zicht:'blok',zelfde:false,jury:'kies',heffing:1,boete:'slok',gek:rustig?0:1,stem:true,lipsync:false,volume:.8};
+const STAND={vorm:'battle',spelers:[{n:'Speler 1',p:'peppa'},{n:'Speler 2',p:'papa'}],beat:'eigen:btw',wissel:true,pakketten:Object.keys(PAKKETTEN).filter(k=>PAKKETTEN[k].aan),eigen:'',alleenEigen:false,namen:false,bpl:1,regels:4,rondes:2,schema:'paar',zicht:'blok',zelfde:false,jury:'kies',heffing:1,boete:'slok',gek:rustig?0:1,stem:true,lipsync:false,volume:.8};
 window.S={...STAND,...opslag.lees('rijmcontrole-1',{})};
+// oude stand (twee maten per regel) eenmalig omzetten naar vier blokjes op vier tellen
+if(!opslag.lees('rijm-blokjes',0)){S.bpl=1;opslag.zet('rijm-blokjes',1)}
 S.spelers=(S.spelers||[]).filter(p=>p&&POPPEN[p.p]);if(!S.spelers.length)S.spelers=structuredClone(STAND.spelers);
 const bewaar=()=>opslag.zet('rijmcontrole-1',S);Muziek.volume=S.volume;
 const VORMEN={
@@ -25,8 +27,7 @@ function duur(){const b=Muziek.info(S.beat)?.bpm||92,maat=240/b,n=S.spelers.leng
 const mag=()=>{const v=VORMEN[S.vorm],n=S.spelers.filter(p=>p.n.trim()).length;return n<v.min?`Voor ${v.n.toLowerCase()} zijn minstens ${getal(v.min)} spelers nodig.`:''};
 
 let pag='home',held,heldRaf;
-const kopHtml=()=>`<div class="strip">Dit is een feestspel. Wij zijn geen overheid, wij zijn varkens.</div>
-<header><div class="top"><div class="lint">${SNUIT}</div><span>Beschonkendienst</span></div>
+const kopHtml=()=>`<header><div class="top"><div class="lint">${SNUIT}</div><span>Beschonkendienst</span></div>
 <nav class="nav"><div class="in"><button data-ga="home">Home</button><button data-ga="spelers">Spelers</button><button data-ga="beats">Beats</button><button data-ga="woorden">Woorden</button><button data-ga="regels">Regels</button><button data-ga="dossier">Dossier</button><i></i><button data-doe="snuit" class="inlog">Inloggen met SnuitID</button><button data-doe="vol">Volledig scherm</button></div></nav></header>`;
 const voetHtml=()=>`<footer><div class="in"><div><b>Beschonkendienst</b><p>Leuker kunnen we het niet maken. Wel harder.</p></div><div><b>Goed om te weten</b><p>Dit is een parodie en geen site van de overheid. We vragen nergens om gegevens. Namen, woorden en uitslagen blijven op dit apparaat.</p></div><div><b>Vannacht</b><p>Drink ook water. Wie gedronken heeft, rijdt niet. Vuurwerk en freestylen gaan slecht samen.</p></div></div></footer>`;
 function home(){return `${kopHtml()}<main>
@@ -43,7 +44,7 @@ function aangifte(){const v=VORMEN[S.vorm];return `${kopHtml()}<main class="in a
 <section id="woorden"><h2>Woorden</h2><div class="pakketten">${Object.entries(PAKKETTEN).map(([k,p])=>`<button data-pakket="${k}" aria-pressed="${S.pakketten.includes(k)}"><em>${p.i}</em><b>${p.n}</b><small>${groepen(k).flat().length} woorden</small></button>`).join('')}</div>
 <div class="eigen"><label for="eigen"><b>Eigen woorden</b><small>Eén rijmgroep per regel, met komma's ertussen. Eén los woord mag ook, dan zoeken wij er rijm bij.</small></label><textarea id="eigen" rows="6" placeholder="Henk, slenk, flapdrol&#10;Marieke, schmieke, fabrieken&#10;hangmat">${esc(S.eigen)}</textarea><div class="rij"><button class="wit" data-doe="link">Kopieer link met deze woorden</button></div>${vink('alleenEigen','Alleen mijn eigen woorden')}${vink('namen','Laat ook op de namen van spelers rijmen')}</div></section>
 <section id="regels"><h2>Regels</h2>
-${rij('Tempo','Hoeveel tijd u krijgt voor één regel.','bpl',[[2,'Rustig'],[1,'Vlot'],[.5,'Onverantwoord']])}
+${rij('Tempo','Elke regel is vier blokjes, het woord valt op het vierde. Normaal is één blokje per tel.','bpl',[[2,'Rustig'],[1,'Normaal'],[.5,'Onverantwoord']])}
 ${rij('Regels per beurt','','regels',[[4,'4'],[8,'8'],[16,'16']])}
 ${rij('Rondes per partij','In de finale komt er één bij.','rondes',[[1,'1'],[2,'2'],[3,'3'],[4,'4']])}
 ${rij('Rijmschema','Welke regels op elkaar moeten rijmen.','schema',[['paar','Paren'],['kwart','Vier op rij'],['om','Om en om'],['zelf','Zelf aanvullen'],['los','Chaos']])}
@@ -68,7 +69,7 @@ function heldStart(){const c=$('.held canvas');held=new Podium(c,innerWidth>=760
  c.onpointerdown=e=>{const a=held.raak(e.clientX,e.clientY);if(a){Muziek.wek();sfx('knor',{f:95*POPPEN[a.pop].stem});a.porre=1}}}
 
 async function startSpel(vorm=S.vorm,sleutel=S.beat){Muziek.wek();S.spelers.forEach((p,i)=>p.n=p.n.trim()||`Speler ${i+1}`);bewaar();if(S.lipsync&&!await Mic.aan()){S.lipsync=false;melding('Geen microfoon gevonden. De varkens verzinnen zelf iets.')}
- if(S.gek){const e=$('#pagina');e.classList.add('instort');$$('header,.strip,main>*,main>section>*,.spelers>div,.onderbalk',e).forEach(x=>{x.style.setProperty('--x',(Math.random()*60-30)+'vw');x.style.setProperty('--r',(Math.random()*120-60)+'deg');x.style.setProperty('--d',Math.random()*.25+'s')});sfx('gil',{m:74});await wacht(800);e.classList.remove('instort')}
+ if(S.gek){const e=$('#pagina');e.classList.add('instort');$$('header,main>*,main>section>*,.spelers>div,.onderbalk',e).forEach(x=>{x.style.setProperty('--x',(Math.random()*60-30)+'vw');x.style.setProperty('--r',(Math.random()*120-60)+'deg');x.style.setProperty('--d',Math.random()*.25+'s')});sfx('gil',{m:74});await wacht(800);e.classList.remove('instort')}
  $('#pagina').hidden=true;const ok=await Toneel.open(sleutel);if(ok)await Vormen[vorm]()}
 function stopSpel(){if(!Toneel.aan)return;Toneel.sluit();$('#pagina').hidden=false;toon(pag==='dossier'?'home':pag)}
 function luister(s,b){if(Muziek.nu?.sleutel===s||b.classList.contains('bezig')){Muziek.stop();$$('.luister.bezig').forEach(x=>{x.classList.remove('bezig');x.textContent='▶'});return}$$('.luister.bezig').forEach(x=>{x.classList.remove('bezig');x.textContent='▶'});b.classList.add('bezig');b.textContent='■';Muziek.start(s)}
