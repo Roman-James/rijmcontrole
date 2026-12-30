@@ -62,20 +62,23 @@ const BEATS=[
 {id:'blackboom',n:'Black Boom',s:'Abudtone',bpm:95,maten:16},
 ];
 
-// tempo en eerste tel schatten van een eigen mp3
-async function meetTempo(buf){const sec=Math.min(75,buf.duration),van=Math.min(20,Math.max(0,buf.duration-sec)/2),sr=11025,c=new OfflineAudioContext(1,Math.floor(sec*sr),sr),s=c.createBufferSource();s.buffer=buf;const l=F(c,'lowpass',150,.7,c.destination);s.connect(l);s.start(0,van,sec);
- const c2=new OfflineAudioContext(1,Math.floor(sec*sr),sr),s2=c2.createBufferSource();s2.buffer=buf;s2.connect(F(c2,'highpass',900,.7,c2.destination));s2.start(0,van,sec);const[a,b]=await Promise.all([c.startRendering(),c2.startRendering()]);
- const H=50,fr=sr/H,flux=x=>{const n=Math.floor(x.length/H),e=new Float32Array(n);let p=-9;for(let i=0;i<n;i++){let q=1e-7;for(let j=0;j<H;j++)q+=x[i*H+j]**2;const v=Math.log(q/H+1e-6);e[i]=Math.max(0,v-p);p=v}let m=0;for(const v of e)m+=v;m/=n;for(let i=0;i<n;i++)e[i]=Math.min(6*m+1e-9,e[i]);return e};
- const lo=flux(a.getChannelData(0)),hi=flux(b.getChannelData(0)),n=lo.length,mix=lo.map((v,i)=>v+.7*hi[i]);
- const raak=(e,T,ph)=>{let q=0,k=0;for(let t=ph;t<n-1;t+=T){const i=Math.floor(t),f=t-i;q+=e[i]*(1-f)+e[i+1]*f;k++}return q/k};
- const ac1=T=>{let q=0;const i=Math.floor(T),f=T-i;for(let t=0;t<n-i-1;t++)q+=mix[t]*(mix[t+i]*(1-f)+mix[t+i+1]*f);return q/(n-i)};
- const kand=[];for(let bpm=62;bpm<=128;bpm+=.5){const T=fr*60/bpm,q=(.5*ac1(T)+.5*ac1(2*T)+ac1(4*T)+ac1(8*T))/ac1(0);kand.push([q*Math.exp(-(Math.log2(bpm/92)**2)/.7),bpm])}kand.sort((x,y)=>y[0]-x[0]);
- // de 1 zoeken met een boombap-sjabloon: kick op 1, klap op 2 en 4
- const fijn=b0=>{let best=[-1];for(let bpm=b0-1;bpm<=b0+1;bpm+=.05){const T=fr*60/bpm;for(let ph=0;ph<T;ph+=T/20){const q=raak(mix,T,ph);if(q>best[0])best=[q,bpm,ph]}}let q0=best[0],u=best;for(let d=-.05;d<=.05;d+=.005){const T=fr*60/(best[1]+d);for(let p=best[2]-3;p<=best[2]+3;p+=.5){const q=raak(mix,T,Math.max(0,p));if(q>q0){q0=q;u=[q,best[1]+d,Math.max(0,p)]}}}return u};
- const sjabloon=(bpm,ph)=>{const T=fr*60/bpm,o=[-1e9,0],m4=(e,k)=>raak(e,4*T,(ph+(k%8)*T/2)%(4*T));const l=[],h=[];for(let k=0;k<8;k++){l.push(m4(lo,k));h.push(m4(hi,k))}const gem=a=>a.reduce((x,y)=>x+y,0)/8,gl=gem(l)+1e-9,gh=gem(h)+1e-9;for(let k=0;k<8;k++){const L=j=>l[(k+j)%8]/gl,Q=j=>h[(k+j)%8]/gh,q=1.5*L(0)-.5*L(2)-.5*L(6)+Q(2)+Q(6)-.5*Q(0)-.5*Q(4)-.4*(Q(1)+Q(3)+Q(5)+Q(7))-.25*(L(1)+L(3)+L(5)+L(7));if(q>o[0]){o[0]=q;o[1]=k}}return o};
- const maat=b=>{const T=fr*60/b;let q=0;for(let d=-.6;d<=.6;d+=.3)q=Math.max(q,ac1(4*(T+d/4))+ac1(8*(T+d/8)));return q},basis=kand[0][1],keus=[basis,basis*3/4,basis*4/3].filter(b=>b>=62&&b<=128).map(b=>[maat(b)*(b===basis?1.04:1),b]).sort((x,y)=>y[0]-x[0])[0][1];
- const[,bpm,p0]=fijn(keus),ph=p0+sjabloon(bpm,p0)[1]*fr*30/bpm,T=fr*60/bpm;
- const r=Math.abs(bpm-Math.round(bpm))<.12?Math.round(bpm):Math.round(bpm*100)/100;return{bpm:r,off:van+(ph%(4*T))/fr}}
+// tempo en tel 1 meten van een eigen mp3: aanslagen in drie banden, dan een raster van tellen erop passen
+async function meetTempo(buf){const sr=22050,H=128,fr=sr/H,sec=Math.min(150,buf.duration),n=Math.floor(sec*fr);
+ const band=async(...fs)=>{const c=new OfflineAudioContext(1,Math.floor(sec*sr),sr),s=c.createBufferSource();s.buffer=buf;let u=c.destination;for(const[t,f]of fs)u=F(c,t,f,.7,u);s.connect(u);s.start(0,0,sec);const x=(await c.startRendering()).getChannelData(0),A=new Float32Array(n);let m=0;for(let i=0;i<n;i++){let q=0;for(let j=0;j<H;j++)q+=x[i*H+j]**2;A[i]=Math.sqrt(q/H);m+=A[i]}m/=n;const e=new Float32Array(n);for(let i=2;i<n;i++)e[i]=Math.max(0,Math.log1p(4*A[i]/m)-Math.log1p(4*A[i-2]/m));let g=0;for(const v of e)g+=v;g/=n;return e.map(v=>v/g)};
+ const[lo,mi,hi]=await Promise.all([band(['lowpass',120],['lowpass',120]),band(['highpass',180],['lowpass',1500]),band(['highpass',1800],['highpass',1800])]);
+ const mix=lo.map((v,i)=>1.3*v+.5*mi[i]+hi[i]),glad=mix.map((v,i)=>.25*(mix[i-1]||0)+.5*v+.25*(mix[i+1]||0));let gem=0;for(const v of glad)gem+=v;gem/=n;const z=glad.map(v=>v-gem);
+ const op=(e,t)=>{const i=Math.floor(t),f=t-i;return i<0||i>=n-1?0:e[i]*(1-f)+e[i+1]*f},maxLag=Math.min(n-1,Math.ceil(33*fr)),ac=new Float32Array(maxLag+1);for(let l=0;l<=maxLag;l++){let q=0;for(let i=0;i<n-l;i++)q+=z[i]*z[i+l];ac[l]=q/(n-l)}
+ const A=t=>{const i=Math.floor(t),f=t-i;return i>=maxLag?0:ac[i]*(1-f)+ac[i+1]*f};let top=[-1e9,90];
+ for(let b=66;b<=136;b+=.02){const T=fr*60/b,q=(A(T)+A(2*T)+2*A(4*T)+2*A(8*T)+2*A(16*T)+(sec>60?A(32*T):0))*Math.exp(-(Math.log2(b/92)**2)/.9);if(q>top[0])top=[q,b]}
+ const kam=(e,T,p)=>{let q=0,k=0;for(let t=p;t<n-1;t+=T){q+=op(e,t);k++}return q/k};
+ let best=[-1];for(let b=top[1]-.3;b<=top[1]+.3;b+=.02){const T=fr*60/b;for(let p=0;p<T;p+=1){const q=kam(glad,T,p);if(q>best[0])best=[q,b,p]}}
+ let bpm=best[1];if(Math.abs(bpm-Math.round(bpm))<.07)bpm=Math.round(bpm);else{let q0=-1;const c=bpm;for(let b=c-.03;b<=c+.03;b+=.004){const T=fr*60/b;for(let p=0;p<T;p+=1){const q=kam(glad,T,p);if(q>q0){q0=q;bpm=b}}}}
+ const T=fr*60/bpm;
+ // eerste echte geluid: nummers beginnen bijna altijd op tel 1
+ let piek=0;const ruw=buf.getChannelData(0);for(let i=0;i<Math.min(ruw.length,30*buf.sampleRate);i+=5)piek=Math.max(piek,Math.abs(ruw[i]));let t0=0;while(t0<ruw.length&&Math.abs(ruw[t0])<piek*.03)t0++;t0=t0/buf.sampleRate*fr;let kop=0;for(let i=0;i<400;i++)kop=Math.max(kop,Math.abs(ruw[i]||0));const heel=t0>.05*fr||kop<piek*.5; // heel: het begin is niet weggeknipt
+ let win=[-1e9];const fijn=[];for(let p=0;p<T;p+=.5)fijn.push([kam(glad,T,p),p]);const mf0=fijn.reduce((a,x)=>a+x[0],0)/fijn.length;
+ for(const[q,p]of fijn)for(let k=0;k<4;k++){const ph=p+k*T,g=(e,o)=>kam(e,4*T,(ph+o*T)%(4*T));const s=q/mf0+.25*(g(lo,0)-.5*g(lo,1)-.5*g(lo,3))/3+.35*(g(hi,1)+g(hi,3)-g(hi,0)-g(hi,2))/3;let d=((ph-t0)%(4*T)+4*T)%(4*T);d=Math.min(d,4*T-d)/fr;const st=s+(heel?2.2*Math.exp(-((d/.035)**2)):0);if(st>win[0])win=[st,ph]}
+ return{bpm:Math.round(bpm*100)/100,off:win[1]/fr}}
 
 // Bekende instrumentals. Ze spelen via de officiële YouTube-speler. Eerste id die het doet wint.
 // bpm:null = tempo nog niet bekend, dan tik je acht keer mee.

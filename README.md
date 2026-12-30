@@ -41,11 +41,11 @@ En **Freestyle**: om de beurt rappen, zonder winnaar.
 | Soort | Aantal | Goed om te weten |
 | --- | --- | --- |
 | Klaar om te spelen | 15 | Echte beats van producers, meteen op de tel |
-| Bekende instrumentals | 19 | Via de speler van YouTube, dus met internet |
-| Zelf toevoegen | Zoveel je wilt | Plak een YouTube-link of kies een mp3 van je computer |
+| Je eigen mp3's | Zoveel je wilt | Sleep ze in het spel, het tempo en de tel worden vanzelf gemeten. Ze blijven op je computer |
+| Via YouTube | 19, plus eigen links | Met internet, en je tikt de eerste keer vier tellen mee |
 
 > [!TIP]
-> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 15 beats in. Van een eigen mp3 meet het spel het tempo zelf.
+> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 15 beats in. Loopt een eigen mp3 toch naast de tel, schuif hem dan recht met de knoppen "tel" tijdens het spelen.
 
 ## Eigen woorden
 
@@ -103,4 +103,4 @@ Zestien korte minigames voor teams, met aan het eind een officiële uitslag over
 
 ---
 
-<sub>Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats zijn van C da 76er en Abudtone (CC BY-NC-SA 3.0), zie `beats/LICENTIE.md`. De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.</sub>
+<sub>Dit is een parodie voor een huisfeest. De Beschonkendienst bestaat niet en heeft niets met de overheid te maken. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats zijn van C da 76er en Abudtone (CC BY-NC-SA 3.0), zie `beats/LICENTIE.md`. De pictogrammen zijn omgekleurd uit OpenMoji (CC BY-SA 4.0). De lettertypen Fira Sans en PT Serif vallen onder de SIL Open Font License, zie `fonts/`.</sub>

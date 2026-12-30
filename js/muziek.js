@@ -38,7 +38,7 @@ const Muziek={ac:null,nu:null,bestanden:[],volume:.8,buffers:{},
  ijkTijd(){return this.nu.soort==='yt'?this.ytTijd():this.beat()},
  zetIjk(tik){const n=this.nu,k=tik.length;let T=(tik[k-1]-tik[0])/(k-1);const idx=tik.map(t=>Math.round((t-tik[0])/T)),mi=idx.reduce((a,b)=>a+b)/k,mt=tik.reduce((a,b)=>a+b)/k;T=idx.reduce((a,x,i)=>a+(x-mi)*(tik[i]-mt),0)/idx.reduce((a,x)=>a+(x-mi)**2,0);let bpm=60/T;if(n.bpm){for(const f of[1,.5,2])if(Math.abs(bpm*f/n.bpm-1)<.06){bpm=n.bpm;break}}while(bpm>125)bpm/=2;while(bpm<58)bpm*=2;const Tb=60/bpm;n.bpm=Math.round(bpm*100)/100;n.off=tik.reduce((a,t)=>a+(t-tik[0]-Math.round((t-tik[0])/Tb*2)/2*Tb),0)/k+tik[0];n.begin=Math.max(0,n.off-240/n.bpm);if(n.v){const a=opslag.lees('rijm-ijk',{});a[n.v]={bpm:n.bpm,off:n.off};opslag.zet('rijm-ijk',a)}return n.bpm},
  // schuiven tijdens het spelen, d in tellen
- schuif(d){const n=this.nu;if(!n)return;if(n.soort==='yt'){n.off-=d*60/n.bpm;if(n.v){const a=opslag.lees('rijm-ijk',{});a[n.v]={bpm:n.bpm,off:n.off};opslag.zet('rijm-ijk',a)}}else n.b0+=d},
+ schuif(d){const n=this.nu;if(!n)return;if(n.soort==='yt'){n.off-=d*60/n.bpm;if(n.v){const a=opslag.lees('rijm-ijk',{});a[n.v]={bpm:n.bpm,off:n.off};opslag.zet('rijm-ijk',a)}}else{n.b0+=d;const f=n.soort==='mp3'&&this.bestanden.find(x=>x.id===n.id);if(f){f.off-=d*60/n.bpm;kluis.zet(f).catch(()=>{})}}},
  async voegToe(file){this.wek();const buf=await this.ac.decodeAudioData(await file.arrayBuffer()),m=await meetTempo(buf),id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),x={id,n:file.name.replace(/\.[^.]+$/,'').slice(0,60),blob:file,...m};this.buffers[id]=buf;try{await kluis.zet(x)}catch{}this.bestanden.push(x);return x},
 };
 
@@ -52,7 +52,7 @@ const klanken={};function sfx(k,o={}){if(!Muziek.ac||window.S?.stilfx)return;con
 // ---- omroepstem ----
 let stemNl=null;const zoekStem=()=>{const v=window.speechSynthesis?.getVoices()||[];const nl=v.filter(x=>/^nl/i.test(x.lang)).sort((a,b)=>(b.localService-a.localService)||/NL$/i.test(b.lang)-/NL$/i.test(a.lang));stemNl=nl[0]||null};
 if(window.speechSynthesis){zoekStem();speechSynthesis.addEventListener?.('voiceschanged',zoekStem)}
-function spreek(tekst,hoog=1){if(!window.S?.stem||!window.speechSynthesis||!stemNl)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tekst);u.voice=stemNl;u.lang=stemNl.lang;u.pitch=hoog;u.rate=1.08;u.volume=Math.min(1,Muziek.volume+.2);Muziek.demp(.4);const los=()=>Muziek.demp(1);u.onend=u.onerror=los;setTimeout(los,5000);speechSynthesis.speak(u)}
+function spreek(tekst,hoog=1){if(!window.S?.stem||!window.speechSynthesis||!stemNl)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tekst);u.voice=stemNl;u.lang=stemNl.lang;u.pitch=hoog;u.rate=1.08;u.volume=Muziek.volume?Math.min(1,Muziek.volume+.2):0;Muziek.demp(.4);const los=()=>Muziek.demp(1);u.onend=u.onerror=los;setTimeout(los,5000);speechSynthesis.speak(u)}
 
 // ---- microfoon ----
 const Mic={an:null,async aan(){if(this.an)return true;try{Muziek.wek();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});this.st=st;const s=Muziek.ac.createMediaStreamSource(st);this.an=Muziek.ac.createAnalyser();this.an.fftSize=1024;s.connect(this.an);this.b=new Float32Array(1024);return true}catch{return false}},
