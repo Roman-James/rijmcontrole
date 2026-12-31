@@ -5,11 +5,11 @@
 **Het rap-feestspel waarin varkens de microfoon doorgeven.**<br>
 Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 
-<a href="https://roman-james.github.io/beschonkendienst/rijmcontrole/"><img src="screenshots/knop-speel.png" height="48" alt="Speel nu"></a>
+<a href="https://roman-james.github.io/rijmcontrole/"><img src="screenshots/knop-speel.png" height="48" alt="Speel nu"></a>
 &nbsp;
 <a href="#spelvormen"><img src="screenshots/knop-vormen.png" height="48" alt="Bekijk de spelvormen"></a>
 
-<a href="https://roman-james.github.io/beschonkendienst/rijmcontrole/"><img src="screenshots/start.webp" width="900" alt="Hoofdmenu van Rijmcontrole met een graffitilogo, een oranje menu en vier poppen"></a>
+<a href="https://roman-james.github.io/rijmcontrole/"><img src="screenshots/start.webp" width="900" alt="Hoofdmenu van Rijmcontrole met een graffitilogo, een oranje menu en vier poppen"></a>
 
 </div>
 
