@@ -66,7 +66,10 @@ const Toneel={aan:false,async open(sleutel,plek){this.aan=true;document.body.cla
  sluit(){this.aan=false;this.prog?.weg?.();this.prog=null;cancelAnimationFrame(this.raf);Muziek.stop();if(Muziek.ac?.state==='suspended')Muziek.ac.resume();window.speechSynthesis?.cancel();Mic.uit();document.body.classList.remove('speelt');const e=$('#toneel');e.hidden=true;e.innerHTML='';e.classList.remove('stil')},
 };
 
-const kostuum=(p,i,x)=>({pop:p.p,ketting:1,goud:i%2===0,bril:p.p!=='papa'&&i%2===1,hoed:['pet','punt','kroon'][(i+p.n.length)%3],seed:i,...x});
+// elke speler houdt zijn eigen kleding; wie dezelfde pop heeft, krijgt een andere combinatie
+const KLEDING=[['pet'],['punt'],['kroon'],[null,1],['pet',1],['punt',1],['kroon',1],[null]];
+function kleding(p){const zelfde=S.spelers.filter(q=>q.p===p.p),l=p.p==='papa'?KLEDING.filter(k=>!k[1]):KLEDING,[hoed,bril]=l[Math.max(0,zelfde.indexOf(p))%l.length];return{hoed,bril:!!bril}}
+const kostuum=(p,i,x)=>({pop:p.p,ketting:1,goud:i%2===0,...kleding(p),seed:i,...x});
 const HOOG={papa:.76,peppa:.72,george:.58,giraf:.86};
 
 const KREET=['lekker','monster','wicked','godlike'];
