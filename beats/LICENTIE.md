@@ -44,3 +44,5 @@ De beats in deze map zijn gemaakt door de producers hieronder. Ze zijn uitgebrac
 | Guitor Secundo, Boston, Bei4 | Zegua | [Beats by Zeg](https://archive.org/details/jamendo-140996) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
 
 Aangepast: ingekort tot een lus van 16 tot 40 maten, op gelijk volume gebracht en opnieuw opgeslagen als mp3.
+
+De hoezen in `img/hoes/` horen bij de uitgaven in de tabel en vallen onder dezelfde licentie als de muziek. Ze zijn verkleind en vierkant gemaakt.

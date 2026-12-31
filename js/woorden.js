@@ -1,14 +1,14 @@
 // Woordenlijst. Eén regel = één rijmgroep. Zelf iets toevoegen? Zet er gewoon een regel bij.
 const PAKKETTEN = {
-belasting:{n:'Belasting',i:'📨',aan:true,w:`
-aanslag, gedrag, ontslag, lach, beklag, vlag
+belasting:{n:'Geld & gezeik',i:'💸',aan:true,w:`
+beslag, gedrag, ontslag, lach, beklag, vlag
 schuld, geduld, gevuld, gebruld, onthuld, gekruld
 geld, held, geteld, gemeld, gekweld, veld
 boete, voeten, moeten, wroeten, begroeten, zoete
 fraude, koude, houden, verkouden, vertrouwde
 bon, ton, balkon, coupon, pardon, kanon
 loon, kroon, persoon, telefoon, gewoon, patroon
-btw, idee, café, twee, DigiD, oké
+tv, idee, café, twee, cd, oké
 huur, duur, zuur, vuur, bestuur, avontuur
 aftrek, gek, bek, lek, gebrek, plek
 inspecteur, controleur, humeur, chauffeur, gezeur, deur
@@ -18,9 +18,32 @@ bezwaar, jaar, gevaar, klaar, makelaar, handelaar
 inkomen, dromen, bomen, stromen, genomen
 vermogen, ogen, gelogen, bedrogen, gewogen, gebogen
 rekening, tekening, berekening, betekening
-fiscus, discus, hibiscus, meniscus
+saldo, Waldo, Ronaldo
 erven, sterven, kerven, zwerven, bederven, scherven
 hypotheek, apotheek, bibliotheek, discotheek, week, steek`},
+gamen:{n:'Gamen & skaten',i:'🎮',aan:true,w:`
+headshot, robot, complot, schavot, marmot, kapot
+skaten, zweten, vergeten, eten, weten, scheten
+rail, kasteel, geheel, juweel, veel, keel
+skateboard, toetsenbord, sport, bord, tekort, kort
+controller, roller, voller, holler, toller
+pistool, idool, viool, riool, school
+granaat, soldaat, fanaat, straat, maat, draad
+sniper, knijper, grijper, slijper, rijper
+bom, krom, stom, waarom, dom, kom
+kickflip, clip, strip, trip, chip, grip
+halfpipe, hype, type, Skype
+ollie, lolly, Molly, trolley
+cheaten, genieten, schieten, gieten, verdrieten
+hacken, bekken, trekken, vlekken, plekken
+energydrink, klink, flink, stink, vink
+kampioen, miljoen, seizoen, schoen, fatsoen, groen
+highscore, gehoor, spoor, oor, kantoor, majoor
+knop, drop, stop, kop, top, mop
+wapen, slapen, gapen, schapen, knapen, rapen
+kill, bril, gril, pil, stil, wil
+game, claim, frame, fame
+wifi, hifi, scifi`},
 oudnieuw:{n:'Oud & Nieuw',i:'🎆',aan:true,w:`
 oliebol, vol, lol, alcohol, rol, drol
 knal, carnaval, overal, ongeval, gal, bal
@@ -210,8 +233,8 @@ knuffel, truffel, geschuffel, gesnuffel
 romantiek, antiek, tragiek, techniek, fabriek
 blind, kind, wind, lint, bemint, begint`},
 lastig:{n:'Lange woorden',i:'🧠',aan:false,w:`
-belasting, betasting, aantasting, ontlasting
-beschonkendienst, verdienst, inlichtingendienst, eredienst, nachtdienst
+ontlasting, betasting, aantasting, belasting
+ambulancedienst, verdienst, inlichtingendienst, eredienst, nachtdienst
 alcoholist, journalist, optimist, specialist, vergist, kapitalist
 administratie, demonstratie, concentratie, hallucinatie, constipatie, reïncarnatie
 controleren, hallucineren, reserveren, fantaseren, deserteren, masseren
@@ -287,24 +310,25 @@ const PLAATJES = `
 🦵 knie|3️⃣ drie|🧞 genie|🎿 ski`.trim().split('\n').map(r=>r.split('|').map(x=>{const k=x.indexOf(' ');return{e:x.slice(0,k),w:x.slice(k+1)}}));
 
 // Opdrachten die halverwege binnenkomen
-const NAHEFFINGEN = [
+const CHALLENGES = [
 'Vanaf nu alleen nog fluisteren','Rap verder met een Limburgs accent','Rap verder als Peppa','Knor na elke regel','Houd je neus dicht','Rap met je tong uit je mond',
-'Rap tegen de lamp','Rap alsof je een brief voorleest','Elke zin begint met "Geachte heer, mevrouw"','Doe de rest op je knieën','Kijk je tegenstander recht aan',
-'Rap als een boze buurman','Zeg na elke regel "exclusief btw"','Rap alsof je bijna moet niezen','Gebruik de naam van de gastheer','Beledig een meubelstuk',
-'Rap in de derde persoon','Rap zo sloom als een ambtenaar','Doe er een dansje bij','Rap met een Vlaams accent','Rap alsof je net wakker bent','Alleen nog hoge stem',
+'Rap tegen de lamp','Rap alsof je een voicemail inspreekt','Elke zin begint met "Yo moeder"','Doe de rest op je knieën','Kijk je tegenstander recht aan',
+'Rap als een boze buurman','Zeg na elke regel "no scope"','Rap alsof je bijna moet niezen','Gebruik de naam van de gastheer','Beledig een meubelstuk',
+'Rap in de derde persoon','Rap in slow motion','Doe er een dansje bij','Rap met een Vlaams accent','Rap alsof je net wakker bent','Alleen nog hoge stem',
 'Alleen nog lage stem','Rap over je linkerschoen','Houd je handen op je hoofd','Rap alsof je een geheim vertelt','Rap een liefdesverklaring aan een oliebol','Schreeuw elk rijmwoord',
-'Rap alsof je bij de drive-through staat','Rap met een Twents accent','Bedank iemand in elke regel','Rap alsof je huilt','Wijs steeds iemand anders aan','Rap als een sportcommentator'];
+'Rap alsof je bij de drive-through staat','Rap met een Twents accent','Bedank iemand in elke regel','Rap alsof je huilt','Wijs steeds iemand anders aan','Rap als een sportcommentator',
+'Doe alsof je op een skateboard staat','Rap als een eindbaas'];
 
 const BOETES = {
 slok:['1 slok','2 slokken','3 slokken','Deel 2 slokken uit','Ad fundum, water mag ook','1 slok, met pink omhoog'],
-opdracht:['Haal voor iedereen iets te drinken','Doe 10 squats','Knor als een varken tot de volgende ronde','Zing het Wilhelmus, eerste regel','Bied je excuses aan bij Papa Big','Geef de winnaar een massage van 10 seconden','Spreek iedereen aan met u','Loop een rondje als giraf','Draag je trui achterstevoren'],
+opdracht:['Haal voor iedereen iets te drinken','Doe 10 squats','Knor als een varken tot de volgende ronde','Zing het Wilhelmus, eerste regel','Zeg sorry tegen Papa Big','Geef de winnaar een massage van 10 seconden','Praat tot de volgende ronde als een ridder','Loop een rondje als giraf','Draag je trui achterstevoren'],
 oliebol:['1 oliebol','1 oliebol, zonder handen','Een halve appelflap','Veeg poedersuiker op je neus','Voer iemand een oliebol'],
 };
-const OORDELEN = ['Papa Big heeft niets begrepen maar vond het prachtig.','Peppa heeft dit dossier in de modder laten vallen en dus gewonnen verklaard.','George was de enige die oplette. Hij is vier.','De giraf keek eroverheen en zag geen bezwaren.','Vastgesteld na een muntje opgooien. Het muntje is ingenomen.','De verliezer keek naar de grond. Dat is een schuldbekentenis.','Dit besluit is genomen met zeven bier op.','Het rijm was matig. De rest was erger.','Papa Big hoorde "bier" en heeft direct getekend.','Er is niet naar de tekst geluisterd. Er is naar de schoenen gekeken.'];
-const STEMPELS = ['Goedgekeurd','Akkoord','Geïnd','Verwerkt','Rijmt','Definitief'];
+const OORDELEN = ['Papa Big snapte er niks van, maar vond het prachtig.','Peppa was te druk met dansen en riep maar wat.','George was de enige die oplette. Hij is vier.','De giraf keek eroverheen. Letterlijk.','Beslist met een muntje. Het muntje is nu kwijt.','De verliezer keek naar de grond. Dan weet je genoeg.','Deze uitslag is bepaald met zeven bier op.','Het rijm was matig. De rest was erger.','Papa Big hoorde "bier" en had meteen een winnaar.','Niemand luisterde naar de tekst. Er is naar de schoenen gekeken.'];
+const STEMPELS = ['MVP','Headshot','GG EZ','Pwned','Flawless','360 no scope'];
 
 // ---- rijmklank: grove Nederlandse uitspraak, voor zoeken en controle ----
-const UITZ={btw:'E',wc:'E',digid:'E',rosé:'E',frikandel:'el',hotel:'el',karamel:'el',beat:'It',beef:'If',date:'Et',computer:'7t@r',router:'7t@r',scooter:'7t@r',shooter:'7t@r',succes:'es',teams:'Ims',memes:'Ims',streams:'Ims',dreams:'Ims',ghosten:'Ost@',toasten:'Ost@',roasten:'Ost@',gerelaxt:'ekst',relax:'aks',champagne:'anj@',campagne:'anj@'};
+const UITZ={tv:'E',cd:'E',wc:'E',skaten:'Et@',rail:'El',mail:'El',sniper:'Yp@r',halfpipe:'Yp',type:'Yp',hype:'Yp',skype:'Yp',cheaten:'It@',hacken:'ek@',game:'Em',claim:'Em',frame:'Em',fame:'Em',ollie:'oli',lolly:'oli',molly:'oli',trolley:'oli',highscore:'Or',scheten:'Et@',skateboard:'ort',toetsenbord:'ort',rosé:'E',frikandel:'el',hotel:'el',karamel:'el',beat:'It',beef:'If',date:'Et',computer:'7t@r',router:'7t@r',scooter:'7t@r',shooter:'7t@r',succes:'es',teams:'Ims',memes:'Ims',streams:'Ims',dreams:'Ims',ghosten:'Ost@',toasten:'Ost@',roasten:'Ost@',gerelaxt:'ekst',relax:'aks',champagne:'anj@',campagne:'anj@'};
 function rijmklank(woord){
  const u0=UITZ[woord.toLowerCase()];if(u0)return u0;
  let s=woord.toLowerCase().replace(/x/g,'ks').replace(/eau$|ow$/,'oo').replace(/é|ê|è(?=$)/g,'ee').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
