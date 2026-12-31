@@ -16,21 +16,21 @@ Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 ## Zo speel je
 
 1. **Open het spel** in Chrome, op een laptop met een tv of beamer en een goede speaker.
-2. **Kies een spelvorm** in het menu.
-3. **Vul de namen in** en kies een beat en een rijmschema. Alles staat op één scherm, de rest vind je onder "Opties".
+2. **Klik op Play** en kies bovenaan een spelvorm.
+3. **Vul de namen in** en kies een beat en een rijmschema. Alles staat op één scherm.
 4. **Druk op Start** en rap elke regel in vier tellen. Elk blokje is één tel en op het vierde blokje valt het rijmwoord. Het publiek wijst de winnaar aan.
 
-Geen zin om iets in te stellen? Klik in het menu op "Snel spel".
+Het spel zelf is in het Engels. De rijmwoorden zijn Nederlands.
 
-<img src="screenshots/instellen.webp" width="800" alt="Scherm met spelers, een beat, een rijmschema, woorden en een startknop">
+<img src="screenshots/instellen.webp" width="800" alt="Scherm met spelers, beats, rijmschema en een grote startknop">
 
 ## Spelvormen
 
-| 1 tegen 1 | Toernooi |
+| 1v1 | Tournament |
 | :---: | :---: |
 | <img src="screenshots/1-tegen-1.webp" alt="Twee varkens in een boksring, met vier rijmwoorden op het scherm"> | <img src="screenshots/toernooi.webp" alt="Halve finale met twee poppen tegenover elkaar op een LAN-party"> |
 | Om de beurt rappen in de boksring, het publiek kiest. Met meer spelers blijft de winnaar staan. | Afvalschema voor 3 tot 16 spelers, op een LAN-party. |
-| **Afvalrace** | **Plaatjes** |
+| **Knockout** | **Pictures** |
 | <img src="screenshots/afvalrace.webp" alt="Rijmwoord met een aflopende tijdbalk"> | <img src="screenshots/plaatjes.webp" alt="Acht pixelplaatjes die je op de beat opnoemt"> |
 | Elke beurt een nieuw rijmwoord, 's nachts op de weg. Te laat of al gezegd kost een leven. | Plaatjes op de beat opnoemen op de dansmat, elk level sneller. |
 
@@ -40,37 +40,37 @@ En **Freestyle**: om de beurt rappen bij het skatepark, zonder winnaar.
 
 ## Rijmschema
 
-Blader met de pijltjes door de schema's. De vier vlakjes zijn de vier regels: dezelfde kleur is dezelfde klank.
+Blader rechts bij "Rhymes" door de schema's. Het voorbeeld laat meteen zien welke regels op elkaar rijmen: dezelfde kleur is dezelfde klank.
 
 | Schema | Regels |
 | --- | --- |
-| Paren | AABB |
-| Vier op rij | AAAA |
-| Om en om | ABAB |
-| Omarmd | ABBA |
-| Uitglijder | AABA |
+| Couplets | AABB |
+| Four in a row | AAAA |
+| Alternate | ABAB |
+| Enclosed | ABBA |
+| Slip-up | AABA |
 | Chaos | ABCD |
 
-Zet "Invullen" bij de opties op "Om en om zelf", dan bedenk je de andere rijmwoorden zelf.
+Zet "Fill in" op "Every other word is yours", dan bedenk je de andere rijmwoorden zelf.
 
 ## Beats
 
-Blader met de pijltjes, of klik op de naam van de beat voor de hele lijst. Daar zoek je op naam, maker of stijl: boom bap, trap, funk, donker of relaxed. Met een hartje bewaar je een beat als favoriet. Na elke partij komt er vanzelf een andere beat.
+Zoek op naam, maker of stijl: boom bap, trap, funk, dark of relaxed. Met een hartje bewaar je een beat als favoriet, en de dobbelsteen kiest er een voor je. Na elke partij komt er vanzelf een andere beat.
 
 | Soort | Aantal | Goed om te weten |
 | --- | --- | --- |
 | Klaar om te spelen | 80 | Echte beats van 25 producers, meteen op de tel |
-| Je eigen mp3's | Zoveel je wilt | Klik op "+ Eigen" of sleep ze in het spel, het tempo en de tel worden vanzelf gemeten. Ze blijven op je computer |
-| Via YouTube | 19, plus eigen links | Ook onder "+ Eigen". Met internet, en je tikt de eerste keer vier tellen mee |
+| Je eigen mp3's | Zoveel je wilt | Klik op "+ Own" of sleep ze in het spel, het tempo en de tel worden vanzelf gemeten. Ze blijven op je computer |
+| Via YouTube | 19, plus eigen links | Ook onder "+ Own". Met internet, en je tikt de eerste keer vier tellen mee |
 
 > [!TIP]
-> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 80 beats in. Loopt een eigen mp3 toch naast de tel, schuif hem dan recht met de knoppen "tel" tijdens het spelen.
+> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 80 beats in. Loopt een eigen mp3 toch naast de tel, schuif hem dan recht met de knoppen "beat" tijdens het spelen.
 
 ## Eigen woorden
 
-Klik op het woordenpakket en vul je eigen rijmwoorden in: één groep per regel, met komma's ertussen. Met de knop "Kopieer link met deze woorden" neem je ze mee naar een andere computer.
+Klik op "Pick words" en vul je eigen rijmwoorden in: één groep per regel, met komma's ertussen. Met de knop "Copy link with these words" neem je ze mee naar een andere computer.
 
-Zit je vast? Open de console in het menu, typ een woord en je krijgt er rijm op.
+Zit je vast? Open bij Options de Rhyme console (of druk op ~), typ een woord en je krijgt er rijm op.
 
 ## Meer weten
 
@@ -119,4 +119,4 @@ Er is niets te bouwen of te installeren.
 
 ---
 
-<sub>Gemaakt voor een huisfeest. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats en hoezen zijn van 25 producers en vallen onder verschillende Creative Commons-licenties, zie `beats/LICENTIE.md`. De videobeelden staan in `beeld/LICENTIE.md`. De pixelplaatjes zijn gemaakt van OpenMoji (CC BY-SA 4.0). Fira Sans valt onder de SIL Open Font License, zie `fonts/`. De graffitiwoorden in `img/graf/` zijn plaatjes, gemaakt met Beatstreet van Danny Bernecker; het lettertype zelf zit er niet bij.</sub>
+<sub>Gemaakt voor een huisfeest. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats en hoezen zijn van 25 producers en vallen onder verschillende Creative Commons-licenties, zie `beats/LICENTIE.md`. De videobeelden staan in `beeld/LICENTIE.md`. De pixelplaatjes zijn gemaakt van OpenMoji (CC BY-SA 4.0). VT323 en Fira Sans vallen onder de SIL Open Font License, zie `fonts/`. De graffitiwoorden in `img/graf/` zijn plaatjes, gemaakt met Beatstreet van Danny Bernecker; het lettertype zelf zit er niet bij.</sub>

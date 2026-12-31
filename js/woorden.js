@@ -1,6 +1,6 @@
 // Woordenlijst. Eén regel = één rijmgroep. Zelf iets toevoegen? Zet er gewoon een regel bij.
 const PAKKETTEN = {
-belasting:{n:'Geld & gezeik',i:'💸',aan:true,w:`
+belasting:{n:'Money & drama',i:'💸',aan:true,w:`
 beslag, gedrag, ontslag, lach, beklag, vlag
 schuld, geduld, gevuld, gebruld, onthuld, gekruld
 geld, held, geteld, gemeld, gekweld, veld
@@ -21,7 +21,7 @@ rekening, tekening, berekening, betekening
 saldo, Waldo, Ronaldo
 erven, sterven, kerven, zwerven, bederven, scherven
 hypotheek, apotheek, bibliotheek, discotheek, week, steek`},
-gamen:{n:'Gamen & skaten',i:'🎮',aan:true,w:`
+gamen:{n:'Gaming & skating',i:'🎮',aan:true,w:`
 headshot, robot, complot, schavot, marmot, kapot
 skaten, zweten, vergeten, eten, weten, scheten
 rail, kasteel, geheel, juweel, veel, keel
@@ -44,7 +44,7 @@ wapen, slapen, gapen, schapen, knapen, rapen
 kill, bril, gril, pil, stil, wil
 game, claim, frame, fame
 wifi, hifi, scifi`},
-oudnieuw:{n:'Oud & Nieuw',i:'🎆',aan:true,w:`
+oudnieuw:{n:'New Year\'s Eve',i:'🎆',aan:true,w:`
 oliebol, vol, lol, alcohol, rol, drol
 knal, carnaval, overal, ongeval, gal, bal
 vuurwerk, sterk, kerk, merk, perk, werk
@@ -66,7 +66,7 @@ kruit, fluit, ruit, uit, buit, geluid
 kou, vrouw, trouw, blauw, jou, gauw
 brandweer, weer, meer, beer, sfeer, verkeer
 loterij, blij, partij, voorbij, smeerlapperij, erbij`},
-drank:{n:'Drank & kater',i:'🍺',aan:true,w:`
+drank:{n:'Drinks & hangover',i:'🍺',aan:true,w:`
 bier, kier, zwier, barbier, plezier, hier
 wijn, pijn, brein, fijn, gordijn, venijn
 kroeg, vroeg, genoeg, ploeg, sloeg, boeg
@@ -87,7 +87,7 @@ tap, hap, snap, slap, map, grap
 zuipen, kruipen, druipen, sluipen, stuipen
 rosé, nee, mee, zee, thee, wc
 barkruk, stuk, druk, geluk, ongeluk, ruk`},
-feest:{n:'Huisfeestje',i:'🪩',aan:true,w:`
+feest:{n:'House party',i:'🪩',aan:true,w:`
 feest, beest, geweest, geest, meest, leest
 beat, verdriet, biet, graniet, niet, piet
 dansvloer, stoer, loer, ouwehoer, voer, moer
@@ -107,7 +107,7 @@ ruzie, illusie, conclusie, fusie, transfusie
 wc-pot, kapot, bot, vlot, slot, genot
 vloer, boer, snoer, broer, tour
 soundcheck, gek, plek, drek, bek, trek`},
-holland:{n:'Typisch Nederlands',i:'🌷',aan:true,w:`
+holland:{n:'Typically Dutch',i:'🌷',aan:true,w:`
 fiets, niets, iets, zoiets
 kaas, baas, haas, Sinterklaas, helaas, dwaas
 tulp, hulp, gulp, schulp, stulp
@@ -126,7 +126,7 @@ Ajax, relax, sax, fax, wax
 strand, hand, krant, tand, olifant, brand
 vlaai, lawaai, haai, kraai, saai, draai
 chipkaart, paard, taart, baard, staart, vaart`},
-eten:{n:'Snackbar & keuken',i:'🍟',aan:true,w:`
+eten:{n:'Snacks & kitchen',i:'🍟',aan:true,w:`
 frikandel, snel, hotel, bel, rel, karamel
 kroket, vet, bed, toilet, pet, servet
 patat, kat, gat, schat, lat, stad
@@ -145,7 +145,7 @@ broodje, bootje, pootje, lootje, nootje, zootje
 shoarma, karma, Parma, dharma
 satéstok, blok, schok, kok, hok, brok
 hagelslag, lach, verslag, gezag, dag`},
-varken:{n:'Varkens & beesten',i:'🐷',aan:true,w:`
+varken:{n:'Pigs & beasts',i:'🐷',aan:true,w:`
 varken, parken, harken, Marken
 krul, lul, flauwekul, nul, prul, sul
 spek, trek, nek, drek, vlek, hek
@@ -162,7 +162,7 @@ kikker, dikker, knikker, tikker, strikker
 kont, hond, mond, grond, stront, blond
 gans, kans, dans, krans, glans, Frans
 hooi, mooi, gooi, fooi, kooi, zooi`},
-straat:{n:'Straat & rap',i:'🎤',aan:true,w:`
+straat:{n:'Street & rap',i:'🎤',aan:true,w:`
 flow, show, bro, cadeau, niveau, stro
 flex, seks, heks, ex, complex, reflex
 money, honey, funny, sunny, bunny
@@ -180,7 +180,7 @@ goud, koud, fout, zout, oud, hout
 scooter, computer, shooter, router
 baan, gaan, staan, banaan, maan, orgaan
 beef, brief, dief, lief, creatief`},
-vies:{n:'Vies & fout (18+)',i:'🔞',aan:false,w:`
+vies:{n:'Dirty & wrong (18+)',i:'🔞',aan:false,w:`
 scheet, zweet, heet, reet, eet, kreet
 piemel, gewriemel, gefriemel, gekriemel
 tieten, genieten, schieten, gieten, verdrieten
@@ -199,7 +199,7 @@ lust, kust, rust, gesust, bewust, gerust
 naakt, gemaakt, geraakt, kwaakt, gehaakt, gestaakt
 schaamhaar, sigaar, gitaar, raar, ooievaar, barbaar
 drol, hol, bol, mol, tol, knol`},
-werk:{n:'Kantoor',i:'🖨️',aan:false,w:`
+werk:{n:'Office',i:'🖨️',aan:false,w:`
 kantoor, oor, spoor, koor, gehoor, majoor
 collega, mega, vega, omega, bodega
 printer, winter, splinter, sprinter
@@ -214,7 +214,7 @@ vakantie, garantie, instantie, substantie
 promotie, emotie, commotie, devotie, notie
 thuiswerken, merken, kerken, versterken, beperken
 agenda, Brenda, hacienda, Glenda, legenda`},
-liefde:{n:'Daten & exen',i:'💔',aan:false,w:`
+liefde:{n:'Dating & exes',i:'💔',aan:false,w:`
 liefde, geliefde, kliefde, griefde
 hart, start, smart, apart, zwart, verward
 zoen, doen, schoen, poen, groen, toen
@@ -232,7 +232,7 @@ relatie, natie, prestatie, reputatie, frustratie, variatie
 knuffel, truffel, geschuffel, gesnuffel
 romantiek, antiek, tragiek, techniek, fabriek
 blind, kind, wind, lint, bemint, begint`},
-lastig:{n:'Lange woorden',i:'🧠',aan:false,w:`
+lastig:{n:'Long words',i:'🧠',aan:false,w:`
 ontlasting, betasting, aantasting, belasting
 ambulancedienst, verdienst, inlichtingendienst, eredienst, nachtdienst
 alcoholist, journalist, optimist, specialist, vergist, kapitalist
@@ -248,7 +248,7 @@ burgerservicenummer, drummer, hummer, slummer
 teruggave, slaven, graven, haven, draven, beschaven
 crematorium, auditorium, moratorium, sanatorium, laboratorium
 psycholoog, regenboog, hoog, droog, bedroog, ellenboog`},
-onmogelijk:{n:'Rijmt nergens op',i:'🤡',aan:false,los:true,w:`
+onmogelijk:{n:'Rhymes with nothing',i:'🤡',aan:false,los:true,w:`
 herfst
 twaalf
 wulps
@@ -311,19 +311,19 @@ const PLAATJES = `
 
 // Opdrachten die halverwege binnenkomen
 const CHALLENGES = [
-'Vanaf nu alleen nog fluisteren','Rap verder met een Limburgs accent','Rap verder als Peppa','Knor na elke regel','Houd je neus dicht','Rap met je tong uit je mond',
-'Rap tegen de lamp','Rap alsof je een voicemail inspreekt','Elke zin begint met "Yo moeder"','Doe de rest op je knieën','Kijk je tegenstander recht aan',
-'Rap als een boze buurman','Zeg na elke regel "no scope"','Rap alsof je bijna moet niezen','Gebruik de naam van de gastheer','Beledig een meubelstuk',
-'Rap in de derde persoon','Rap in slow motion','Doe er een dansje bij','Rap met een Vlaams accent','Rap alsof je net wakker bent','Alleen nog hoge stem',
-'Alleen nog lage stem','Rap over je linkerschoen','Houd je handen op je hoofd','Rap alsof je een geheim vertelt','Rap een liefdesverklaring aan een oliebol','Schreeuw elk rijmwoord',
-'Rap alsof je bij de drive-through staat','Rap met een Twents accent','Bedank iemand in elke regel','Rap alsof je huilt','Wijs steeds iemand anders aan','Rap als een sportcommentator',
-'Doe alsof je op een skateboard staat','Rap als een eindbaas'];
+'Whisper only from now on','Rap on in a Limburg accent','Rap on as Peppa','Oink after every line','Hold your nose','Rap with your tongue out',
+'Rap to the lamp','Rap like you are leaving a voicemail','Start every line with "Yo mama"','Do the rest on your knees','Stare your opponent in the eyes',
+'Rap like an angry neighbour','Say "no scope" after every line','Rap like you are about to sneeze','Use the host\'s name','Insult a piece of furniture',
+'Rap in the third person','Rap in slow motion','Add a dance','Rap in a Flemish accent','Rap like you just woke up','High voice only',
+'Low voice only','Rap about your left shoe','Keep your hands on your head','Rap like you are telling a secret','Rap a love letter to an oliebol','Shout every rhyme word',
+'Rap like you are at the drive-through','Rap in a British accent','Thank someone in every line','Rap like you are crying','Keep pointing at someone new','Rap like a sports commentator',
+'Pretend you are on a skateboard','Rap like a final boss'];
 
 const BOETES = {
-slok:['1 slok','2 slokken','3 slokken','Deel 2 slokken uit','Ad fundum, water mag ook','1 slok, met pink omhoog'],
-opdracht:['Haal voor iedereen iets te drinken','Doe 10 squats','Knor als een varken tot de volgende ronde','Zing het Wilhelmus, eerste regel','Zeg sorry tegen Papa Big','Geef de winnaar een massage van 10 seconden','Praat tot de volgende ronde als een ridder','Loop een rondje als giraf','Draag je trui achterstevoren'],
-oliebol:['1 oliebol','1 oliebol, zonder handen','Een halve appelflap','Veeg poedersuiker op je neus','Voer iemand een oliebol'],
-};
+slok:['1 sip','2 sips','3 sips','Hand out 2 sips','Down it, water counts','1 sip, pinky up'],
+opdracht:['Get everyone a drink','Do 10 squats','Oink like a pig until next round','Sing the first line of the Dutch anthem','Say sorry to Daddy Pig','Give the winner a 10 second massage','Talk like a knight until next round','Do a lap as a giraffe','Wear your sweater backwards'],
+oliebol:['1 oliebol','1 oliebol, no hands','Half an apple turnover','Put powdered sugar on your nose','Feed someone an oliebol'],
+}
 
 // ---- rijmklank: grove Nederlandse uitspraak, voor zoeken en controle ----
 const UITZ={tv:'E',cd:'E',wc:'E',skaten:'Et@',rail:'El',mail:'El',sniper:'Yp@r',halfpipe:'Yp',type:'Yp',hype:'Yp',skype:'Yp',cheaten:'It@',hacken:'ek@',game:'Em',claim:'Em',frame:'Em',fame:'Em',ollie:'oli',lolly:'oli',molly:'oli',trolley:'oli',highscore:'Or',scheten:'Et@',skateboard:'ort',toetsenbord:'ort',rosé:'E',frikandel:'el',hotel:'el',karamel:'el',beat:'It',beef:'If',date:'Et',computer:'7t@r',router:'7t@r',scooter:'7t@r',shooter:'7t@r',succes:'es',teams:'Ims',memes:'Ims',streams:'Ims',dreams:'Ims',ghosten:'Ost@',toasten:'Ost@',roasten:'Ost@',gerelaxt:'ekst',relax:'aks',champagne:'anj@',campagne:'anj@'};

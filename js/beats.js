@@ -42,7 +42,7 @@ sirene(c,u,t,d,v=1){const g=G(c,0,F(c,'lowpass',2600,1,u));env(g.gain,t,.1,v*.08
 
 // Echte beats van producers, vrij te delen (zie beats/LICENTIE.md). Elke mp3 is een lus van "maten" maten.
 // Tel 1 ligt op 0,2 seconde: daarvoor en daarna zit een stukje overloop, zodat de lus nergens hapert.
-const STIJLEN={boombap:'Boom bap',trap:'Trap',funk:'Funk',donker:'Donker',relaxed:'Relaxed'};
+const STIJLEN={boombap:'Boom bap',trap:'Trap',funk:'Funk',donker:'Dark',relaxed:'Relaxed'};
 const BEATS=[
 {id:'truepros',n:'True Pros',s:'C da 76er',bpm:95,maten:40,g:'boombap',h:'da76er'},
 {id:'littlebirds',n:'The Little Birds',s:'podnebo prod.',bpm:85,maten:24,g:'relaxed',h:'littlebirds'},

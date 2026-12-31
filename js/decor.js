@@ -48,7 +48,7 @@ ring:{maak(w,h){const u=Math.min(w/14,h/10),r=zaad(7),vl=h*.73,L={u,vl};
  // hoekpalen
  const paal=(k,k2)=>doek(u*1.1,h*.42,(g,W,H)=>{g.fillStyle=verloop(g,0,0,W,0,[0,'#26262e'],[.4,'#b9bccb'],[1,'#30313b']);g.fillRect(W*.36,0,W*.28,H);for(const y of[.1,.31,.52]){g.fillStyle=verloop(g,0,0,W,0,[0,k2],[.45,k],[1,k2]);g.beginPath();g.roundRect(W*.12,H*y,W*.76,H*.16,W*.12);g.fill();g.fillStyle='#fff6';g.fillRect(W*.26,H*y+W*.12,W*.1,H*.16-W*.24)}g.fillStyle='#e6e8f2';g.beginPath();g.arc(W/2,W*.2,W*.2,0,TAU);g.fill()});
  L.links=paal('#ff2447','#7d0018');L.rechts=paal('#2b7bff','#052a80');
- const s=Math.min(u*1.05,w*.046);L.neon=doek(w,h*.42,g=>{neon(g,'RIJM',w*.085,h*.27,s,'#ff2447',-.07);neon(g,'OF RIP',w*.915,h*.27,s,'#3c8bff',.07)});
+ const s=Math.min(u*1.05,w*.046);L.neon=doek(w,h*.42,g=>{neon(g,'RHYME',w*.085,h*.27,s,'#ff2447',-.07);neon(g,'OR RIP',w*.915,h*.27,s,'#3c8bff',.07)});
  L.voor=publiek(w,h*.13,Math.round(22*Math.max(.5,w/h/1.7)),'#07020d','#ff5a8a55',21,.42);return L},
 teken(g,L,w,h,tel,pk,o){const{u,vl}=L;g.drawImage(L.achter,0,0);
  zaalrij(g,L.rijen[0],w,h*.465,tel,0,h*.012);zaalrij(g,L.rijen[1],w,h*.565,tel,1.2,h*.016);
