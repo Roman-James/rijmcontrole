@@ -59,12 +59,12 @@ Zoek op naam, maker of stijl: boom bap, trap, funk, dark of relaxed. Met een har
 
 | Soort | Aantal | Goed om te weten |
 | --- | --- | --- |
-| Klaar om te spelen | 80 | Echte beats van 25 producers, meteen op de tel |
+| Klaar om te spelen | 225 | Echte beats van 65 producers, meteen op de tel |
 | Je eigen mp3's | Zoveel je wilt | Klik op "+ Your beats" of sleep ze in het spel, het tempo en de tel worden vanzelf gemeten. Ze blijven op je computer |
 | Via YouTube | 19, plus eigen links | Ook onder "+ Your beats". Met internet, en je tikt de eerste keer vier tellen mee |
 
 > [!TIP]
-> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 80 beats in. Loopt een eigen mp3 toch naast de tel, schuif hem dan recht met de knoppen "beat" tijdens het spelen.
+> Een YouTube-nummer tik je de eerste keer in: druk op spatie op tel 1 en tik door. Doe dit vóór het feest, op de computer waarop je speelt, want daar wordt het onthouden. Wil YouTube een nummer niet afspelen, dan springt er vanzelf een van de 225 beats in. Loopt een eigen mp3 toch naast de tel, schuif hem dan recht met de knoppen "beat" tijdens het spelen.
 
 ## Eigen woorden
 
