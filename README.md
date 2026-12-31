@@ -20,7 +20,7 @@ Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 3. **Vul de namen in** en kies een beat en een rijmschema. Alles staat op één scherm.
 4. **Druk op Start** en rap elke regel in vier tellen. Elk blokje is één tel en op het vierde blokje valt het rijmwoord. Het publiek wijst de winnaar aan.
 
-Het spel zelf is in het Engels. De rijmwoorden zijn Nederlands.
+Het spel zelf is in het Engels. De rijmwoorden kies je bij "Rhymes": Nederlands of Engels.
 
 <img src="screenshots/instellen.webp" width="800" alt="Scherm met spelers, beats, rijmschema en een grote startknop">
 
@@ -107,7 +107,8 @@ Er is niets te bouwen of te installeren.
 
 | Bestand | Inhoud |
 | --- | --- |
-| `js/woorden.js` | Woorden, straffen en teksten |
+| `js/woorden.js` | Nederlandse woorden, straffen en teksten |
+| `js/words-en.js` | Engelse woorden en plaatjes |
 | `js/beats.js` | De lijst met beats en bekende nummers |
 | `js/poppen.js` | De poppen |
 | `js/decor.js` | De achtergrond van elke spelvorm, met video uit `beeld/` |

@@ -339,9 +339,11 @@ function rijmklank(woord){
  u=u.replace(/d$/,'t').replace(/b$/,'p').replace(/g$/,'x').replace(/v$/,'f').replace(/z$/,'s').replace(/dt$/,'t').replace(/tt$/,'t');
  let k=u.length-1;while(k>=0&&!('aeiouAEIOUWYQ12345678'.includes(u[k])))k--;return k<0?u:u.slice(k)}
 
-const groepen=(id)=>PAKKETTEN[id].w.trim().split('\n').map(r=>r.split(',').map(x=>x.trim()).filter(Boolean));
+// taal van de rijmwoorden: Nederlands of Engels (words-en.js)
+const engels=()=>globalThis.S?.taal==='en',platen=()=>engels()?PLAATJES_EN:PLAATJES;
+const groepen=(id)=>(engels()?WOORDEN_EN[id]:PAKKETTEN[id].w).trim().split('\n').map(r=>r.split(',').map(x=>x.trim()).filter(Boolean));
 function zoekRijm(q){q=q.trim();if(!q)return[];const l=q.toLowerCase(),uit=new Set();
  for(const id in PAKKETTEN)if(!PAKKETTEN[id].los)for(const g of groepen(id))if(g.some(w=>w.toLowerCase()===l))g.forEach(w=>uit.add(w));
- const k=rijmklank(q);for(const id in PAKKETTEN)if(!PAKKETTEN[id].los)for(const g of groepen(id))for(const w of g)if(rijmklank(w)===k)uit.add(w);
+ const klank=engels()?rhymeKey:rijmklank,k=klank(q);for(const id in PAKKETTEN)if(!PAKKETTEN[id].los)for(const g of groepen(id))for(const w of g)if(klank(w)===k)uit.add(w);
  for(const w of[...uit])if(w.toLowerCase()===l)uit.delete(w);return[...uit]}
 if(typeof module!=='undefined')module.exports={PAKKETTEN,PLAATJES,rijmklank,groepen,zoekRijm};
