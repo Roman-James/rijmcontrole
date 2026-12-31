@@ -9,7 +9,7 @@ Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 &nbsp;
 <a href="#spelvormen"><img src="screenshots/knop-vormen.png" height="48" alt="Bekijk de spelvormen"></a>
 
-<a href="https://roman-james.github.io/beschonkendienst/rijmcontrole/"><img src="screenshots/start.webp" width="900" alt="Hoofdmenu van Rijmcontrole met een giraf en drie varkens met gouden kettingen voor oude skatebeelden"></a>
+<a href="https://roman-james.github.io/beschonkendienst/rijmcontrole/"><img src="screenshots/start.webp" width="900" alt="Hoofdmenu van Rijmcontrole met een graffitilogo, een oranje menu en vier poppen"></a>
 
 </div>
 
@@ -17,18 +17,18 @@ Het rijmwoord staat op het scherm, de beat loopt, en jij vult de regel in.
 
 1. **Open het spel** in Chrome, op een laptop met een tv of beamer en een goede speaker.
 2. **Kies een spelvorm** in het menu.
-3. **Vul de namen in** en kies een beat en een rijmschema. Alles staat op één scherm.
+3. **Vul de namen in** en kies een beat en een rijmschema. Alles staat op één scherm, de rest vind je onder "Opties".
 4. **Druk op Start** en rap elke regel in vier tellen. Elk blokje is één tel en op het vierde blokje valt het rijmwoord. Het publiek wijst de winnaar aan.
 
 Geen zin om iets in te stellen? Klik in het menu op "Snel spel".
 
-<img src="screenshots/instellen.webp" width="800" alt="Scherm met spelers, beats, rijmschema en een grote startknop">
+<img src="screenshots/instellen.webp" width="800" alt="Scherm met spelers, een beat, een rijmschema, woorden en een startknop">
 
 ## Spelvormen
 
 | 1 tegen 1 | Toernooi |
 | :---: | :---: |
-| <img src="screenshots/1-tegen-1.webp" alt="Twee varkens in een boksring, met vier rijmwoorden op het scherm"> | <img src="screenshots/toernooi.webp" alt="Afvalschema met halve finale en finale voor een zaal vol computers"> |
+| <img src="screenshots/1-tegen-1.webp" alt="Twee varkens in een boksring, met vier rijmwoorden op het scherm"> | <img src="screenshots/toernooi.webp" alt="Halve finale met twee poppen tegenover elkaar op een LAN-party"> |
 | Om de beurt rappen in de boksring, het publiek kiest. Met meer spelers blijft de winnaar staan. | Afvalschema voor 3 tot 16 spelers, op een LAN-party. |
 | **Afvalrace** | **Plaatjes** |
 | <img src="screenshots/afvalrace.webp" alt="Rijmwoord met een aflopende tijdbalk"> | <img src="screenshots/plaatjes.webp" alt="Acht pixelplaatjes die je op de beat opnoemt"> |
@@ -40,7 +40,7 @@ En **Freestyle**: om de beurt rappen bij het skatepark, zonder winnaar.
 
 ## Rijmschema
 
-Blader rechts bij "Rijm" door de schema's. Het voorbeeld laat meteen zien welke regels op elkaar rijmen: dezelfde kleur is dezelfde klank.
+Blader met de pijltjes door de schema's. De vier vlakjes zijn de vier regels: dezelfde kleur is dezelfde klank.
 
 | Schema | Regels |
 | --- | --- |
@@ -51,11 +51,11 @@ Blader rechts bij "Rijm" door de schema's. Het voorbeeld laat meteen zien welke 
 | Uitglijder | AABA |
 | Chaos | ABCD |
 
-Zet "Invullen" op de helft, dan bedenk je de andere rijmwoorden zelf.
+Zet "Invullen" bij de opties op "Om en om zelf", dan bedenk je de andere rijmwoorden zelf.
 
 ## Beats
 
-Zoek op naam, maker of stijl: boom bap, trap, funk, donker of relaxed. Met een hartje bewaar je een beat als favoriet, en de dobbelsteen kiest er een voor je. Na elke partij komt er vanzelf een andere beat.
+Blader met de pijltjes, of klik op de naam van de beat voor de hele lijst. Daar zoek je op naam, maker of stijl: boom bap, trap, funk, donker of relaxed. Met een hartje bewaar je een beat als favoriet. Na elke partij komt er vanzelf een andere beat.
 
 | Soort | Aantal | Goed om te weten |
 | --- | --- | --- |
@@ -68,9 +68,9 @@ Zoek op naam, maker of stijl: boom bap, trap, funk, donker of relaxed. Met een h
 
 ## Eigen woorden
 
-Klik op "Woorden kiezen" en vul je eigen rijmwoorden in: één groep per regel, met komma's ertussen. Met de knop "Kopieer link met deze woorden" neem je ze mee naar een andere computer.
+Klik op het woordenpakket en vul je eigen rijmwoorden in: één groep per regel, met komma's ertussen. Met de knop "Kopieer link met deze woorden" neem je ze mee naar een andere computer.
 
-Zit je vast? Open de Rijmconsole in het menu, typ een woord en je krijgt er rijm op.
+Zit je vast? Open de console in het menu, typ een woord en je krijgt er rijm op.
 
 ## Meer weten
 
@@ -119,4 +119,4 @@ Er is niets te bouwen of te installeren.
 
 ---
 
-<sub>Gemaakt voor een huisfeest. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats en hoezen zijn van 25 producers en vallen onder verschillende Creative Commons-licenties, zie `beats/LICENTIE.md`. De videobeelden staan in `beeld/LICENTIE.md`. De pixelplaatjes zijn gemaakt van OpenMoji (CC BY-SA 4.0). De lettertypen Sedgwick Ave Display, VT323 en Fira Sans vallen onder de SIL Open Font License, zie `fonts/`.</sub>
+<sub>Gemaakt voor een huisfeest. De poppen zijn geknipt uit een foto van een theatershow; de figuren zijn van de makers daarvan. Gebruik dit dus niet commercieel. De beats en hoezen zijn van 25 producers en vallen onder verschillende Creative Commons-licenties, zie `beats/LICENTIE.md`. De videobeelden staan in `beeld/LICENTIE.md`. De pixelplaatjes zijn gemaakt van OpenMoji (CC BY-SA 4.0). Fira Sans valt onder de SIL Open Font License, zie `fonts/`. De graffitiwoorden in `img/graf/` zijn plaatjes, gemaakt met Beatstreet van Danny Bernecker; het lettertype zelf zit er niet bij.</sub>

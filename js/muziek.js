@@ -25,9 +25,6 @@ const Muziek={ac:null,nu:null,bestanden:[],volume:.8,buffers:{},
  pauze(){const n=this.nu;if(!n)return;n.stil=!n.stil;if(n.soort==='yt')n.stil?this.speler.pauseVideo():this.speler.playVideo();else n.stil?this.ac.suspend():this.ac.resume();return n.stil},
  // tijd in tellen sinds de eerste 1
  beat(){const n=this.nu;if(!n)return 0;if(n.soort==='yt'){return n.off==null?0:(this.ytTijd()-n.off)*n.bpm/60}const nu=this.ac.currentTime-(this.ac.outputLatency||this.ac.baseLatency||0);return n.b0+(nu-n.t0)*n.r*n.bpm/60},
- // plek in het nummer, en ergens anders verder spelen (f van 0 tot 1)
- tijd(){const n=this.nu;if(!n)return null;if(n.soort==='yt')return{t:this.speler?.getCurrentTime?.()||0,d:this.speler?.getDuration?.()||1};const d=n.lus.le-n.lus.ls,t=this.beat()*60/n.bpm;return{t:((t%d)+d)%d,d}},
- spoel(f){const n=this.nu;if(!n)return;if(n.soort==='yt'){n.klok=null;this.speler?.seekTo?.(f*(this.speler.getDuration?.()||0),true);return}const l=n.lus,d=l.le-l.ls,s=this.ac.createBufferSource(),t=this.ac.currentTime+.02;try{n.src.stop(t)}catch{}s.buffer=l.buf;s.loop=true;s.loopStart=l.ls;s.loopEnd=l.le;s.connect(n.uit);s.start(t,l.ls+f*d);n.src=s;n.t0=t;n.b0=f*d*n.bpm/60;n.r=1},
  tempo(r){const n=this.nu;if(!n||n.soort==='yt'){try{this.speler?.setPlaybackRate(r>1.2?1.25:1)}catch{}if(n)n.r=r>1.2?1.25:1;return}const t=this.ac.currentTime,b=n.b0+(t-n.t0)*n.r*n.bpm/60;n.b0=b;n.t0=t;n.r=r;n.src.playbackRate.setValueAtTime(r,t)},
  grond:1,zacht(aan,diep=.3){this.grond=aan?diep:1;this.demp(1)},demp(v){if(!this.ac)return;const x=Math.min(v,this.grond);this.bus.gain.setTargetAtTime(x,this.ac.currentTime,.08);if(this.nu?.soort==='yt')this.speler?.setVolume?.(this.volume*100*x)},
  dof(aan){if(this.ac)this.filter.frequency.setTargetAtTime(aan?380:20000,this.ac.currentTime,aan?.05:.02)},

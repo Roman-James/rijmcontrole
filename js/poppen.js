@@ -42,11 +42,9 @@ function ketting(g,x,y,r,t,d,w,sp){const z=golf(t*Math.PI+.6)*r*.1*d,di=r*.95,N=
  const mx=x+z,my=y+di+r*.2,q=r*.36;g.translate(mx,my);g.rotate(golf(t*Math.PI)*.16*d);g.beginPath();g.arc(0,0,q,0,TAU);g.fillStyle='#8a5a00';g.fill();g.beginPath();g.arc(-2,-3,q*.93,0,TAU);const gg=g.createLinearGradient(-q,-q,q,q);gg.addColorStop(0,'#fff3a8');gg.addColorStop(.45,'#ffcf33');gg.addColorStop(1,'#c98500');g.fillStyle=gg;g.fill();g.fillStyle='#7a4c00';g.font=`800 ${q*1.45}px "Fira Sans",sans-serif`;g.textAlign='center';g.textBaseline='middle';if(sp)g.scale(-1,1);g.fillText('R',0,q*.08);g.restore()}
 function hoed(g,soort,x,y,b,kant,sp){g.save();g.translate(x,y);g.rotate(kant*.03);if(soort==='punt'){const h=b*1.5;g.beginPath();g.moveTo(-b*.5,0);g.lineTo(0,-h);g.lineTo(b*.5,0);g.quadraticCurveTo(0,b*.16,-b*.5,0);g.closePath();g.save();g.clip();g.fillStyle='#ffd21f';g.fillRect(-b,-h,b*2,h*1.3);g.fillStyle='#14150f';for(let i=-1;i<6;i++){g.save();g.translate(0,-h+i*h*.3);g.rotate(-.35);g.fillRect(-b,0,b*2,h*.13);g.restore()}g.restore();g.fillStyle='#e3202b';g.beginPath();g.arc(0,-h,b*.13,0,TAU);g.fill()}
  else if(soort==='pet'){g.fillStyle='#1b1d18';g.beginPath();g.moveTo(-b*.62,b*.12);g.bezierCurveTo(-b*.62,-b*.75,b*.62,-b*.75,b*.62,b*.12);g.closePath();g.fill();g.fillStyle='#c8102e';g.beginPath();g.ellipse(-b*.55,b*.12,b*.62,b*.13,.08,0,TAU);g.fill();g.fillStyle='#fff';g.font=`800 ${b*.42}px "Fira Sans",sans-serif`;g.textAlign='center';if(sp)g.scale(-1,1);g.fillText('RC',b*(sp?-.05:.05),-b*.06)}
+ else if(soort==='emmer'){g.fillStyle='#d9ff3c';g.strokeStyle='#14150f';g.lineWidth=b*.03;g.beginPath();g.moveTo(-b*.4,-b*.02);g.lineTo(-b*.32,-b*.5);g.quadraticCurveTo(0,-b*.6,b*.32,-b*.5);g.lineTo(b*.4,-b*.02);g.lineTo(b*.68,b*.2);g.quadraticCurveTo(0,b*.36,-b*.68,b*.2);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-b*.4,-b*.02);g.quadraticCurveTo(0,b*.1,b*.4,-b*.02);g.lineTo(b*.375,-b*.15);g.quadraticCurveTo(0,-b*.03,-b*.375,-b*.15);g.closePath();g.fillStyle='#14150f';g.fill()}
  else if(soort==='kroon'){const h=b*.62;g.beginPath();g.moveTo(-b*.6,0);g.lineTo(-b*.66,-h);g.lineTo(-b*.3,-h*.5);g.lineTo(0,-h*1.2);g.lineTo(b*.3,-h*.5);g.lineTo(b*.66,-h);g.lineTo(b*.6,0);g.closePath();const gg=g.createLinearGradient(0,-h,0,0);gg.addColorStop(0,'#ffe98a');gg.addColorStop(1,'#d79400');g.fillStyle=gg;g.fill();g.lineWidth=4;g.strokeStyle='#8a5a00';g.stroke();for(const[a,c,k]of[[-.66,-1,'#e3202b'],[0,-1.2,'#1f78c8'],[.66,-1,'#0a9d58']]){g.fillStyle=k;g.beginPath();g.arc(a*b,c*h,b*.09,0,TAU);g.fill()}}
  g.restore()}
-
-// pijltje boven de speler die aan de beurt is
-function wijzer(g,x,y,m){y=Math.max(y,m*3.4);g.beginPath();g.moveTo(x-m,y-m*1.1);g.lineTo(x+m,y-m*1.1);g.lineTo(x,y+m*.4);g.closePath();g.lineWidth=m*.34;g.lineJoin='round';g.strokeStyle='#0b0c09';g.stroke();g.fillStyle='#ffb000';g.fill()}
 
 class Podium{
  constructor(doek,plek='start',vast){this.plek=plek;this.vast=vast;this.c=doek;this.g=doek.getContext('2d');this.acteurs=[];this.gek=1;this.flits=0;this.hik=0;this.schrik=0;this.gluur=0;this.conf=[];this.maat();const op=()=>this.c.isConnected?this.maat():removeEventListener('resize',op);addEventListener('resize',op);document.fonts?.load('800 80px "Fira Sans"').then(()=>this.maat()).catch(()=>{})}
@@ -63,11 +61,10 @@ class Podium{
   // tunnel: vorige beeld uitvergroot terugtekenen
   if(gek>1&&loopt){g.save();g.globalAlpha=.62;g.translate(w/2,h*.46);const z=1.05+pk*.04;g.rotate(golf(tel*.4)*.03);g.scale(z,z);g.drawImage(this.buf,-w/2,-h*.46,w,h);g.restore()}
   if(gek>1&&loopt){// klonenleger achterin
-   for(let i=0;i<9;i++)tekenPop(g,{pop:POPLIJST[(i*3+1)%4],tel:tel+i*.12,dans:1,bek:hap(tel*2+i*.3),seed:i,spiegel:i%2},w*(i+.5)/9,h*.83,h*.2)}
+   for(let i=0;i<9;i++)tekenPop(g,{pop:POPLIJST[(i*3+1)%POPLIJST.length],tel:tel+i*.12,dans:1,bek:hap(tel*2+i*.3),seed:i,spiegel:i%2},w*(i+.5)/9,h*.83,h*.2)}
   // gluurder achter de bomen
   if(this.gluur>0&&plaat.pluis.naturalWidth){this.gluur-=dt;const u=klem(Math.min(this.gluur,1.2)/1.2)*klem((4-this.gluur)*1.4),i=plaat.pluis,H=h*.62,W=H*i.naturalWidth/i.naturalHeight;g.save();g.translate(w-W*.62*u,h*.2);g.rotate(-.12*u);g.drawImage(i,0,0,W,H);g.restore()}
   const lijst=[...this.acteurs].sort((a,b)=>(a.y??.9)-(b.y??.9));for(const a of lijst){if(a.actief&&DECOR[this.plek].aura){const x=w*(a.cx??a.x),y=h*(a.y??.95);aura(g,x,y,h*(a.ch??a.h)*this.f,POPPEN[a.pop].kleur,rust,pk*(gek?1:.45))}a.cx=a.cx==null?a.x:mix(a.cx,a.x,1-Math.exp(-dt*5));a.ch=a.ch==null?a.h:mix(a.ch,a.h,1-Math.exp(-dt*5));a.cb=mix(a.cb||0,a.bek||0,1-Math.exp(-dt*28));const kop=(a.kop||1)+(gek>1&&a.actief?.22+pk*.16:0);tekenPop(g,{...a,bek:a.cb,tel:loopt?tel:performance.now()/1000,dans:(a.dans??.7)*(loopt?1:.3),kop,uit:a.uit=(a.actief&&this.laser>0&&gek?[]:null)},w*a.cx,h*(a.y??.95),h*a.ch*this.f)}
-  for(const a of lijst)if(a.actief&&!this.vast)wijzer(g,w*a.cx,h*(a.y??.95)-h*a.ch*this.f*(a.pop==='giraf'?1.1:1.12)-pk*h*.02,h*.03);
   if(this.hik>0)this.hik-=dt;
   if(DECOR[this.plek].voor)DECOR[this.plek].voor(g,this.laag,w,h,rust,pk);
   // lasers
